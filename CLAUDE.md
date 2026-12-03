@@ -32,6 +32,7 @@
 4. **실 디테일** — 교육생이 계획설계 페이지에서 벽·문·창·실을 고르고 요청을 남깁니다. “계획설계 요청 반영해줘”라고 하면
    - `plan.json` 의 `comments` 중 열린 것을 처리. 세대 안 실 배치·문 위치는 같은 타입 전체에 반영되도록 `typeEdits` 로 (`POST /api/plan/typeedit`), 모든 세대에 공통인 크기·사양은 `details/*.json` 을 고친 뒤 다시 생성, 생성 규칙 자체는 `tools/gen_plan.py`
    - 처리 결과는 `POST /api/plan/comments` 로 `status:'done'`·`reply` 저장 (파일을 직접 덮어쓰지 않음). `typeEdits` 를 절대 지우지 않음
+   - 교육생이 세대를 더블클릭해 직접 고친 내용(벽·문·창·가구)도 `typeEdits` 에 들어 있음 (`rooms`·`doors`·`windows`·`fixtures`, 지운 것은 `deleted:true`). 요청을 처리할 때 이 편집을 덮어쓰지 말고 그 위에 더함
 5. **법규·인허가** — 교육생이 법규인허가 페이지를 열면 판정이 자동 계산되어 `legal.json` 의 `summary` 에 저장됩니다. “법규 검토 정리해줘”라고 하면 `summary.items`(부적합·확인 필요·절차)와 `reference/` 검토서를 읽고 `legal/상봉동_116-49_검토메모.md` 에 항목별로 “현재 값 / 기준 / 고칠 방법(조닝·계획설계·협의 중 어디서)”을 정리. 판정 수정은 하지 말고 사람이 정하도록 남김.
 6. **3D 제안서** — `proposal/` 폴더 (사용법은 `proposal/README.md`)
    - “제안서 스타터 받아줘”: `proposal/` 이 없으면 완성본 원격(아래 ‘따라잡기’ 2번)을 `git fetch answer` 한 뒤 `git checkout answer/main -- proposal .claude/launch.json` 으로 폴더만 가져옴 (다른 파일은 건드리지 않음)
