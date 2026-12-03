@@ -223,9 +223,9 @@ aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;pa
       <div id="pins3d"></div>
     </div>
     <div class="pane" id="sumPane"></div>
-    <button class="askbtn" id="askBtn"><span class="spark">✦</span>Claude에게 수정 요청<span class="cnt">1개</span><kbd>C</kbd></button>
+    <button class="askbtn" id="askBtn"><span class="spark">✦</span>GPT에게 수정 요청<span class="cnt">1개</span><kbd>C</kbd></button>
     <div class="composer" id="composer">
-      <h4><span class="spark">✦</span> Claude에게 수정 요청 <span style="margin-left:auto;color:var(--muted);font-weight:400;font-size:11.5px">Enter 보내기 · Shift+Enter 줄바꿈</span></h4>
+      <h4><span class="spark">✦</span> GPT에게 수정 요청 <span style="margin-left:auto;color:var(--muted);font-weight:400;font-size:11.5px">Enter 보내기 · Shift+Enter 줄바꿈</span></h4>
       <div class="chips" id="cmpChips"></div>
       <textarea id="cmpText" placeholder="무엇을 바꿀까요?&#10;예) 이 벽을 1m 북쪽으로 옮겨줘 / 두 세대를 투룸 하나로 합쳐줘 / 램프 폭을 3.3m로"></textarea>
       <div class="sugg" id="cmpSugg"></div>
@@ -235,7 +235,7 @@ aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;pa
 
   <aside>
     <h2 style="display:flex;align-items:center;gap:6px">💬 수정 요청 <span id="cmtCount" style="font-weight:400"></span><button class="btn sm" id="cmtFilter" style="margin-left:auto">열린 것만</button></h2>
-    <div class="cmhelp">객체를 선택하고 <b style="color:var(--askc)">✦ Claude에게 수정 요청</b>을 누르세요. 요청은 조닝 JSON에 저장되고, 대화창에서 “요청 반영해줘”라고 하면 Claude가 읽고 고칩니다.</div>
+    <div class="cmhelp">객체를 선택하고 <b style="color:var(--askc)">✦ GPT에게 수정 요청</b>을 누르세요. 요청은 조닝 JSON에 저장되고, 대화창에서 “요청 반영해줘”라고 하면 GPT가 읽고 고칩니다.</div>
     <div id="cmtList"></div>
     <h2 id="selTitle">선택한 구역</h2>
     <div id="zoneProps"></div>
@@ -408,7 +408,7 @@ const r3=v=>Math.round(v*1000)/1000;
 
 function emptyHint(){ let h=document.getElementById('emptyHint'); const none=!(doc.site&&doc.site.uv&&doc.site.uv.length);
   if(!h){ h=document.createElement('div'); h.id='emptyHint'; h.style.cssText='position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);max-width:460px;padding:22px 26px;border-radius:14px;background:var(--panel,#1b2028);border:1px dashed var(--accent,#ff6b8b);color:var(--text,#e8ecf1);font-size:14px;line-height:1.6;text-align:center;z-index:5;pointer-events:none';
-    h.innerHTML='<b style="font-size:16px">대지 경계가 아직 없습니다</b><br>왼쪽 위 <b>⌖ 대지 경계</b> 도구로 꼭짓점을 찍어 직접 그리거나,<br>대화창에서 Claude에게 <b>“대지 경계 표시해줘”</b>라고 요청한 뒤 새로고침하세요.'; (svg.parentElement||document.body).appendChild(h); }
+    h.innerHTML='<b style="font-size:16px">대지 경계가 아직 없습니다</b><br>왼쪽 위 <b>⌖ 대지 경계</b> 도구로 꼭짓점을 찍어 직접 그리거나,<br>대화창에서 GPT에게 <b>“대지 경계 표시해줘”</b>라고 요청한 뒤 새로고침하세요.'; (svg.parentElement||document.body).appendChild(h); }
   h.style.display=(none&&tool!=='site'&&tool!=='outline')?'block':'none'; }
 function drawPlan(){ try{ emptyHint(); }catch(e){}
   const s=px(), f=F();
@@ -449,8 +449,8 @@ function drawPlan(){ try{ emptyHint(); }catch(e){}
     r.addEventListener('pointerdown',e=>onZoneDown(e,z));
   });
   drawTop(); drawPins(); updateAsk();
-  $('hint').textContent = tool==='select' ? '클릭=선택 · Shift+클릭=여러 개 · 빈 곳 드래그=범위 선택 · 우클릭 드래그·Space+드래그=화면 이동 · C=Claude에게 요청 · W=벽 선택 · ⌫ 삭제 · ⌘D 복제'
-    : tool==='wall' ? '실 안쪽에서 벽 가까이 클릭=그 벽 선택 · Shift+클릭=여러 벽 · 빈 곳 드래그=범위 안 벽 선택 · C=Claude에게 요청 · V=실 선택'
+  $('hint').textContent = tool==='select' ? '클릭=선택 · Shift+클릭=여러 개 · 빈 곳 드래그=범위 선택 · 우클릭 드래그·Space+드래그=화면 이동 · C=GPT에게 요청 · W=벽 선택 · ⌫ 삭제 · ⌘D 복제'
+    : tool==='wall' ? '실 안쪽에서 벽 가까이 클릭=그 벽 선택 · Shift+클릭=여러 벽 · 빈 곳 드래그=범위 안 벽 선택 · C=GPT에게 요청 · V=실 선택'
     : tool==='outline' ? (F().outline.length? '외곽선 변의 ● 핸들을 끌면 그 변이 평행 이동합니다 (직각 유지) · Esc=선택 도구' : '이 층 외곽선이 없습니다 — 드래그해 사각형 외곽선 그리기 · Esc=선택 도구')
     : tool==='site' ? (siteDraw? '클릭=꼭짓점 추가 · Shift=직각 · 첫 점 클릭·더블클릭·Enter=닫기 · ⌫=마지막 점 빼기 · Esc=취소 · Space+드래그=화면 이동' : '○ 꼭짓점 끌기=이동 · ＋ 변 가운데 끌기=꼭짓점 추가 · Alt+클릭=꼭짓점 삭제 · 빈 곳 드래그=화면 이동 · Esc=선택 도구')
     : `${TYPES[tool].label} 그리기: 빈 곳에서 드래그해 사각형 만들기 · Esc=선택 도구`;
@@ -708,7 +708,7 @@ function setTool(t){ if(t!=='site') siteDraw=null; else if(!siteDraw && !(doc.si
 function syncSeg3(){ [...$('seg3').children].forEach(b=>b.classList.toggle('on',b.dataset.t===(tool==='wall'?'wall':'select'))); }
 $('seg3').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setTool(b.dataset.t); });
 
-/* ---------- Claude 요청 (comments) ---------- */
+/* ---------- GPT 요청 (comments) ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let askPt=null;
 function updateAsk(){
@@ -755,7 +755,7 @@ function submitComment(){
   const targets=sel.map(targetInfo).filter(Boolean); if(!targets.length) return;
   commit(); doc.comments=doc.comments||[]; const n=doc.comments.reduce((m,c)=>Math.max(m,c.n||0),0)+1;
   doc.comments.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n,text,status:'open',created:new Date().toISOString(),view:tab==='3d'?'3d':'2d',author:'사용자',targets});
-  $('cmpText').value=''; closeComposer(); setSel([]); changed(); toast(`요청 #${n} 저장됨 — 대화창에서 “요청 반영해줘”라고 하면 Claude가 처리합니다`);
+  $('cmpText').value=''; closeComposer(); setSel([]); changed(); toast(`요청 #${n} 저장됨 — 대화창에서 “요청 반영해줘”라고 하면 GPT가 처리합니다`);
 }
 function renderComments(){
   const list=(doc.comments||[]).slice().sort((a,b)=>(a.status==='done')-(b.status==='done')||b.n-a.n); const open=list.filter(c=>c.status!=='done').length;
@@ -765,7 +765,7 @@ function renderComments(){
      <div class="cmh"><span class="cmn">#${c.n}</span><span class="cmt">${new Date(c.created).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} · ${c.view==='3d'?'3D':'평면'}</span><span class="cms">${c.status==='done'?'반영됨':'대기 중'}</span></div>
      <div class="cmx">${esc(c.text)}</div>
      <div class="chips">${(c.targets||[]).map(t=>{ const alive=targetInfo({k:t.kind,fid:t.floor,id:t.zoneId,side:t.side}); return `<span class="chip ${t.kind==='wall'?'wall':''}" style="${alive?'':'opacity:.5;text-decoration:line-through'}">${t.kind==='wall'?'▭':'■'} ${esc(t.label)}</span>`; }).join('')}</div>
-     ${c.reply?`<div class="cmr"><b style="color:var(--askc)">✦ Claude</b> ${esc(c.reply)}</div>`:''}
+     ${c.reply?`<div class="cmr"><b style="color:var(--askc)">✦ GPT</b> ${esc(c.reply)}</div>`:''}
      <div class="btns"><button class="btn sm" data-a="go">위치 보기</button><button class="btn sm" data-a="done">${c.status==='done'?'다시 열기':'완료 처리'}</button><button class="btn sm danger" data-a="del">삭제</button></div></div>`).join('')
    : `<div class="empty">${list.length?'열린 요청이 없습니다.':'아직 요청이 없습니다.'}</div>`;
 }
@@ -825,12 +825,12 @@ function selPanel(){
     return `<div class="wallinfo"><span>벽</span><b>${esc(i.zoneName)} · ${i.sideLabel}</b><span>층</span><div>${i.floor}</div><span>길이</span><div>${fmt(i.length,2)} m</div>
       <span>구분</span><div>${i.exteriorLength>0.01?`외벽 (${fmt(i.exteriorLength,2)}m 외기 면)`:'내벽'}</div><span>맞닿은 실</span><div>${i.neighbor?esc(i.neighbor):(i.exteriorLength>0.01?'외부':'—')}</div>
       <span>좌표 (u,v)</span><div style="font-variant-numeric:tabular-nums">${i.seg.map(v=>fmt(v,2)).join(', ')}</div></div>
-      <button class="sendbtn big" id="askSide">✦ Claude에게 이 벽 수정 요청</button>
+      <button class="sendbtn big" id="askSide">✦ GPT에게 이 벽 수정 요청</button>
       <div class="btns"><button class="btn sm" id="selClear">선택 해제</button></div>`; }
   const nz=infos.filter(x=>x.t.k==='zone').length, nw=infos.length-nz; const area=infos.filter(x=>x.t.k==='zone').reduce((a,x)=>a+x.i.area,0);
   return `<div class="mini"><div><b>${nz}</b><span>실 · ${fmt(area,1)}㎡</span></div><div><b>${nw}</b><span>벽</span></div></div>
     <div class="chips" style="margin-top:8px">${infos.map(({t,i})=>`<span class="chip ${t.k==='wall'?'wall':''}">${t.k==='wall'?'▭':'■'} ${esc(i.label)}</span>`).join('')}</div>
-    <button class="sendbtn big" id="askSide">✦ Claude에게 선택 ${infos.length}개 수정 요청</button>
+    <button class="sendbtn big" id="askSide">✦ GPT에게 선택 ${infos.length}개 수정 요청</button>
     <div class="btns"><button class="btn sm" id="selClear">선택 해제</button>${nz?`<button class="btn sm danger" id="selDel">선택한 실 삭제 (이 층)</button>`:''}</div>`;
 }
 function renderSide(){
@@ -853,7 +853,7 @@ function renderSide(){
       <label>면적</label><div><b>${fmt(zA(z),2)}㎡</b>${st?` · <b>${st.n}대</b>`:''}</div>
     </div>
     ${iss[z.id]?iss[z.id].msgs.map(m=>`<div class="st ${iss[z.id].bad?'bad':'warn'}"><i></i><span>${m}</span></div>`).join(''):''}
-    <button class="sendbtn big" id="askSide">✦ Claude에게 이 실 수정 요청</button>
+    <button class="sendbtn big" id="askSide">✦ GPT에게 이 실 수정 요청</button>
     <div class="btns"><button class="btn sm" id="zDup">복제 ⌘D</button><button class="btn sm danger" id="zDel">삭제 ⌫</button></div>
     <div class="rowsel">같은 위치로 복사: <select id="cpFrom">${floorOpts(cur)}</select>~<select id="cpTo">${floorOpts(cur)}</select><button class="btn sm" id="zCopy">복사</button></div>`;
     $('zoneProps').querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('change',()=>{ commit(); const k=inp.dataset.k; let v=inp.value;
@@ -939,7 +939,7 @@ function renderChecks(){
   const rs=stackCheck('ramp'); if(rs) items.push(rs.length?['warn',`램프 위치가 다른 층: ${rs.join(', ')}`]:['ok','램프가 층마다 같은 위치']);
   const above=doc.floors.filter(g=>g.level>0); if(above.some(g=>g.outline.some(p=>p[1]<-0.01))) items.push(['bad','지상층 외곽선이 건축한계선(v=0)을 넘음']);
   $('checks').innerHTML=items.map(([k,t])=>`<div class="st ${k==='ok'?'':k}"><i></i><span>${t}</span></div>`).join('');
-  $('ifcBox').innerHTML = `이 화면의 조닝이 ${HTTP?'자동 저장되는':'저장될'} JSON 파일을 기준으로 Claude가 IFC4 모델을 만듭니다.<br>
+  $('ifcBox').innerHTML = `이 화면의 조닝이 ${HTTP?'자동 저장되는':'저장될'} JSON 파일을 기준으로 GPT가 IFC4 모델을 만듭니다.<br>
    ${HTTP?'<b>저장 위치</b> <code>zoning/상봉동_116-49_zoning.json</code>':'<b>지금은 파일로 열려 있어 자동 저장이 안 됩니다.</b> 로컬 서버 주소로 열거나 JSON을 내보내 주세요.'}<br>
    층 → IfcBuildingStorey, 외곽선 → IfcSlab·외벽, 구역 → IfcSpace(용도·이름·면적), 좌표 → EPSG:5186.`;
 }

@@ -1,4 +1,4 @@
-# 실습 작업 규칙 (Claude가 읽는 문서)
+# 실습 작업 규칙 (GPT가 읽는 문서)
 
 상봉동 116-49 신축 기획 실습 폴더입니다. 교육생이 단계별로 요청하면 아래 규칙대로 진행하세요.
 교육생은 AI를 처음 쓰는 설계자일 수 있습니다. 답은 짧은 한국어로, 무엇을 바꿨고 화면에서 무엇을 확인하면 되는지 알려 주세요.
@@ -13,6 +13,8 @@
 | `plan/상봉동_116-49_plan.json` | 계획설계 결과 (생성기가 씀) + `typeEdits` + `comments` | 생성기로만 다시 만듦 |
 | `legal/상봉동_116-49_legal.json` | 법규 가정값·사람 판정·요약(`summary.items` = 부적합·확인 필요 항목) | 페이지·API로 저장 |
 | `tools/` | `zoning_server.py`(서버) · `site_boundary.py`(대지 경계) · `gen_plan.py`(계획설계 생성기) · 분야 모듈 | 규칙 변경 요청 때만 수정 |
+| `cad/` | CAD 작도 결과 (DXF·PDF, CADCraft) | 스킬 스크립트로만 만듦 |
+| `reference/cad_r59/` | CAD 작도 참고 도면 r59 unit detail v001 (DWG·PNG) | 읽기 전용 — 고치지 않음 |
 | `*/history/` | 자동 버전 기록 | 지우지 않음 |
 
 ## 서버
@@ -42,6 +44,12 @@
    - HTML이면 `<script id="deck-comments">` 의 JSON만 읽어 `status`가 `done`이 아닌 것을 처리 (쪽 번호·대상·3D 보기 상태가 함께 들어 있음)
    - 장표 수정 후 각 코멘트를 `status:'done'` · `reply`(무엇을 바꿨는지 한두 문장)로 바꿔 `proposal/review_comments.json` 에 저장 → 다시 빌드하면 제안서 코멘트 패널에 ‘요청 ↔ 반영’이 보임
    - 설계 자체를 바꿔야 하는 요청(세대 배치·면적 등)은 장표에서 숫자만 고치지 말고, 조닝·계획설계에서 고칠지 교육생에게 먼저 물음
+8. **CAD 작도 (CADCraft)** — “4층 CAD로 옮겨줘 / 도면 그려줘” → `.claude/skills/Cadcraft_작도/SKILL.md` 를 따름
+   - 참고 도면: `reference/cad_r59/` (r59 unit detail v001). 요청에 “[r59 …] 도면 보고 맞춰줘 / 외벽이나 바닥재 등등”이 오면 README·PNG를 먼저 보고 외벽 해치·바닥재 타일·문창 태그·위생기구·박스 실명·다단 치수를 이 도면 표현에 맞춤. 참고 도면은 수정 금지
+   - 축척을 먼저 묻고(1/100 층 평면, 1/50 단위세대 상세 등) 정해 준 값만 씀. 반복 기준층은 대표 1개 층만 (제목 예: `4~10층 기준층 평면도`)
+   - `python3 .claude/skills/Cadcraft_작도/scripts/plan_to_cad.py --plan plan/상봉동_116-49_plan.json --floor 4F --scale 100 --out cad/상봉동_116-49_4F_1-100.dxf --title "4~10층 기준층 평면도"` → `cad/` 에 DXF·PDF
+   - 필요: `pip install shapely`, CADCraft 앱의 `cadcraft-cli` (기본 `~/.local/bin/cadcraft-cli`, 다르면 `CADCRAFT_CLI` 환경변수). 없으면 설치를 안내하고 멈춤
+   - 그린 뒤 문·창 개수·층 면적을 plan.json과 대조하고, PDF에서 태그·글자 겹침을 확인해 목록으로 보고. 도면에서 데이터를 고치지 않음 — 고칠 것은 계획설계에서
 
 ## 늦은 교육생 따라잡기
 “완성본 step-N으로 맞춰줘”라고 하면:

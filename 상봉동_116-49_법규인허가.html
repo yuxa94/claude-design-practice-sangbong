@@ -256,7 +256,7 @@ function refTab(M){ if(!REF) return '<div class="empty" style="padding:12px">leg
 const effective=c=>{ const o=L.overrides[c.id]; return o&&o.status?o.status:c.status; };
 function compute(){ const M=metrics(); checks=build(M); checks.forEach(c=>{ if(REFNOTE[c.id]&&!c.ref){ c.ref=REFNOTE[c.id]; } }); const cnt={ok:0,bad:0,chk:0,proc:0,na:0}; checks.forEach(c=>cnt[effective(c)]++);
   const sum={ok:cnt.ok,bad:cnt.bad,chk:cnt.chk,proc:cnt.proc,na:cnt.na,total:checks.length,at:new Date().toISOString(),zoningUpdated:Z.updated,planGenerated:P.generated,
-    items:checks.filter(c=>['bad','chk','proc'].includes(effective(c))).map(c=>({id:c.id,cat:c.cat,title:c.title,status:effective(c),value:c.value,req:c.req,law:c.law,how:c.how}))};  // 실습: Claude가 읽을 수 있게 부적합·확인 필요·절차 항목도 저장
+    items:checks.filter(c=>['bad','chk','proc'].includes(effective(c))).map(c=>({id:c.id,cat:c.cat,title:c.title,status:effective(c),value:c.value,req:c.req,law:c.law,how:c.how}))};  // 실습: GPT가 읽을 수 있게 부적합·확인 필요·절차 항목도 저장
   const prev=L.summary||{}; if(['ok','bad','chk','proc','na','zoningUpdated','planGenerated'].some(k=>prev[k]!==sum[k])||JSON.stringify(prev.items||[])!==JSON.stringify(sum.items)){ L.summary=sum; scheduleSave(); }
   return M; }
 // ---------- 그리기
@@ -450,7 +450,7 @@ async function load(){ if(!location.protocol.startsWith('http')){ $('main').inne
   try{ const g=async u=>{ const r=await fetch(u,{cache:'no-store'}); if(!r.ok) throw new Error(u+' '+r.status); return r.json(); };
     [Z,P,L]=await Promise.all([g('/api/zoning'),g('/api/plan'),g('/api/legal')]); try{ REF=await g(encodeURI('legal/상봉동_116-49_reference.json')); }catch(e){ REF=null; } try{ C=P.contextFile? await g(encodeURI(P.contextFile)) : null; }catch(e){ C={error:String(e)}; }
     setSave('ok','불러옴'); renderAll(); }
-  catch(e){ $('main').innerHTML=/404/.test(e.message)?`<div class="empty"><b>아직 검토할 계획설계가 없습니다.</b><br>조닝을 마친 뒤 Claude에게 “계획설계 만들어줘”라고 요청하면, 이 페이지에서 판정이 자동으로 나옵니다.</div>`:`<div class="empty">데이터를 불러오지 못했습니다: ${esc(e.message)}<br>로컬 서버를 다시 띄워 주세요.</div>`; } }
+  catch(e){ $('main').innerHTML=/404/.test(e.message)?`<div class="empty"><b>아직 검토할 계획설계가 없습니다.</b><br>조닝을 마친 뒤 GPT에게 “계획설계 만들어줘”라고 요청하면, 이 페이지에서 판정이 자동으로 나옵니다.</div>`:`<div class="empty">데이터를 불러오지 못했습니다: ${esc(e.message)}<br>로컬 서버를 다시 띄워 주세요.</div>`; } }
 load();
 setInterval(async()=>{ try{ const st=await (await fetch('/api/status',{cache:'no-store'})).json(); if(P&&st.planGenerated&&st.planGenerated!==P.generated){ P=await (await fetch('/api/plan',{cache:'no-store'})).json(); Z=await (await fetch('/api/zoning',{cache:'no-store'})).json(); renderAll(); toast('조닝·계획설계가 바뀌어 판정을 다시 계산했습니다'); } }catch(e){} },8000);
 </script>

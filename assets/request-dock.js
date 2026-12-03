@@ -20,6 +20,8 @@
   .rq-in{flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:14px;padding:6px 4px;color:#1d2326}
   .rq-send{flex:none;border:none;border-radius:11px;padding:8px 13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff7a45,#e8467c);cursor:pointer;font:inherit;font-weight:800}
   .rq-send:disabled{opacity:.45;cursor:default}
+  .rq-send.hot{opacity:1;box-shadow:0 0 0 3px rgba(240,80,122,.35),0 0 18px rgba(255,122,69,.55);filter:brightness(1.12);animation:rqHot 1.6s ease-in-out infinite}
+  @keyframes rqHot{50%{box-shadow:0 0 0 5px rgba(240,80,122,.18),0 0 26px rgba(255,122,69,.7)}}
   .rq-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 6px 6px;max-height:70px;overflow:auto}
   .rq-chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid rgba(240,80,122,.45);border-radius:999px;padding:2px 9px;font-size:11.5px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
   .rq-chip button{border:none;background:none;cursor:pointer;color:#5f6b70;font-size:13px;padding:0 0 0 2px;line-height:1}
@@ -77,14 +79,14 @@
   window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&picking){ e.stopPropagation(); setPicking(false); } },true);
   function renderChips(){ $('rqChips').innerHTML=targets.map((t,i)=>`<span class="rq-chip">🎯 ${esc(t.label)}<button data-i="${i}" title="빼기">×</button></span>`).join(''); upd(); }
   dock.addEventListener('click',e=>{ const b=e.target.closest('.rq-chip button'); if(b){ targets.splice(+b.dataset.i,1); renderChips(); } });
-  const upd=()=>{ $('rqSend').disabled=!$('rqIn').value.trim(); };
+  const upd=()=>{ const t=!!$('rqIn').value.trim(); $('rqSend').disabled=!(t||targets.length); $('rqSend').classList.toggle('hot',targets.length>0); };
   // ---- 저장
   const queue=()=>{ try{ return JSON.parse(localStorage.getItem(QKEY)||'[]'); }catch(e){ return []; } };
   const setQueue=q=>{ try{ localStorage.setItem(QKEY,JSON.stringify(q)); }catch(e){} };
   async function post(body){ if(!API) throw new Error('로컬 서버 주소(http://localhost:8766/)로 열면 저장됩니다'); const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json(); if(!r.ok||!j.ok) throw new Error(j.error||r.status); return j; }
   async function flush(){ const q=queue(); if(!q.length||!API) return; const rest=[]; for(const it of q){ try{ await post({op:'add',item:it}); }catch(e){ rest.push(it); } } setQueue(rest); if(rest.length<q.length){ toast(`보관 중이던 요청 ${q.length-rest.length}개를 저장했습니다`); load(); } }
-  async function send(){ const text=$('rqIn').value.trim(); if(!text) return; const item={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),page:PAGE,pageTitle:TITLE,url:location.pathname,text,targets,created:new Date().toISOString(),author:'사용자'};
-    try{ const j=await post({op:'add',item}); items=j.requests; toast('요청 저장됨 — 대화창에서 “요청 반영해줘”라고 하면 Claude가 처리합니다'); }
+  async function send(){ const text=$('rqIn').value.trim(); if(!text){ if(targets.length){ $('rqIn').focus(); $('rqIn').placeholder='무엇을 바꿀까요? — 예) 이 벽을 0.3m 옮겨줘 / 창을 넓혀줘'; } return; } const item={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),page:PAGE,pageTitle:TITLE,url:location.pathname,text,targets,created:new Date().toISOString(),author:'사용자'};
+    try{ const j=await post({op:'add',item}); items=j.requests; toast('요청 저장됨 — 대화창에서 “요청 반영해줘”라고 하면 GPT가 처리합니다'); }
     catch(e){ const q=queue(); q.push(item); setQueue(q); toast('서버에 연결되지 않아 이 브라우저에 보관했습니다 — 연결되면 자동으로 저장합니다'); }
     $('rqIn').value=''; targets=[]; renderChips(); setPicking(false); render(); }
   $('rqIn').addEventListener('input',upd); $('rqIn').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); send(); } if(e.key==='Escape'){ $('rqIn').blur(); } });
@@ -100,7 +102,7 @@
     $('rqPanel').innerHTML=`<div class="rq-ph">💬 ${showAll?'모든 페이지':'이 페이지'} 수정 요청 <span style="font-weight:400;color:#5f6b70">열림 ${list.filter(r=>r.status!=='done').length} · 전체 ${list.length}</span><span class="sp"></span><button data-act="all">${showAll?'이 페이지만':'모든 페이지'}</button><button data-act="close">닫기</button></div>
       ${q.map(r=>`<div class="rq-item"><div class="h"><b>보관</b>${esc(r.pageTitle)} · 서버 연결 대기</div><div class="t">${esc(r.text)}</div></div>`).join('')}
       ${list.length?list.map(r=>`<div class="rq-item ${r.status==='done'?'done':''}" data-id="${esc(r.id)}"><div class="h"><b>#${r.n}</b>${showAll?esc(r.pageTitle)+' · ':''}${new Date(r.created).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} · ${r.status==='done'?'반영됨':'대기 중'}</div>
-        <div class="t">${esc(r.text)}</div>${(r.targets||[]).length?`<div style="margin-top:3px;color:#5f6b70;font-size:11.5px">🎯 ${(r.targets||[]).map(t=>esc(t.label)).join(' · ')}</div>`:''}${r.reply?`<div class="r"><b style="color:#f0507a">✦ Claude</b> ${esc(r.reply)}</div>`:''}
+        <div class="t">${esc(r.text)}</div>${(r.targets||[]).length?`<div style="margin-top:3px;color:#5f6b70;font-size:11.5px">🎯 ${(r.targets||[]).map(t=>esc(t.label)).join(' · ')}</div>`:''}${r.reply?`<div class="r"><b style="color:#f0507a">✦ GPT</b> ${esc(r.reply)}</div>`:''}
         <div class="a">${r.page===PAGE&&(r.targets||[]).length?'<button data-act="show">위치 보기</button>':''}<button data-act="done">${r.status==='done'?'다시 열기':'완료 처리'}</button><button data-act="del">삭제</button></div></div>`).join(''):'<div style="color:#5f6b70;padding:6px 2px">아직 요청이 없습니다. 아래 입력창에 쓰거나, 🖱 버튼으로 요소를 골라 요청하세요.</div>'}`; }
   dock.addEventListener('click',async e=>{ const b=e.target.closest('button[data-act]'); if(!b) return; const act=b.dataset.act;
     if(act==='close'){ $('rqPanel').classList.remove('on'); return; } if(act==='all'){ showAll=!showAll; render(); return; }
@@ -111,5 +113,5 @@
       render(); }catch(err){ toast('저장 실패: '+err.message); } });
   let tt; function toast(t){ let el=document.getElementById('rqToast'); if(!el){ el=document.createElement('div'); el.id='rqToast'; el.setAttribute('data-rq','1'); Object.assign(el.style,{position:'fixed',left:'50%',bottom:'78px',transform:'translateX(-50%)',background:'#1d2326',color:'#fff',padding:'7px 13px',borderRadius:'8px',font:'12.5px -apple-system,"Apple SD Gothic Neo",sans-serif',zIndex:2147483002,transition:'opacity .2s'}); document.body.appendChild(el); } el.textContent=t; el.style.opacity='1'; clearTimeout(tt); tt=setTimeout(()=>el.style.opacity='0',2600); }
   load(); flush(); setInterval(()=>{ flush(); load(); },15000);
-  window.requestDock={ pick:()=>setPicking(true), reload:load };
+  window.requestDock={ pick:()=>setPicking(true), reload:load, setTargets:(list,focus)=>{ targets=(list||[]).slice(); renderChips(); if(focus) $('rqIn').focus(); }, focus:()=>$('rqIn').focus() };
 })();

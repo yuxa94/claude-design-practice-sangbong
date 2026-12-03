@@ -154,8 +154,8 @@ th{color:var(--muted);font-weight:600}
 
   <h2>데이터 흐름 <small>카드를 누르면 그 데이터가 어디서 오고, 여기서 고치면 무엇이 어떻게 이어서 바뀌는지 보입니다</small></h2>
   <div class="dwrap"><div class="dmap" id="dmap"><svg id="dedges" aria-hidden="true"></svg><div class="lanes" id="lanes"></div></div></div>
-  <div class="legend"><span><i style="border-color:var(--accent)"></i>작업 페이지 (편집하는 곳)</span><span><i style="border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)"></i>데이터 (원본·결과)</span><span><i style="border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)"></i>생성기</span><span><i style="border-color:var(--askc);background:color-mix(in srgb,var(--askc) 12%,transparent)"></i>Claude</span>
-    <span><b style="color:var(--ok)">━</b> 자동</span><span><b style="color:var(--muted)">━</b> 수동으로 옮김</span><span><b style="color:var(--askc)">┅</b> 요청 → Claude 반영</span><span><b style="color:var(--muted)">┈</b> 예정</span></div>
+  <div class="legend"><span><i style="border-color:var(--accent)"></i>작업 페이지 (편집하는 곳)</span><span><i style="border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)"></i>데이터 (원본·결과)</span><span><i style="border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)"></i>생성기</span><span><i style="border-color:var(--askc);background:color-mix(in srgb,var(--askc) 12%,transparent)"></i>GPT</span>
+    <span><b style="color:var(--ok)">━</b> 자동</span><span><b style="color:var(--muted)">━</b> 수동으로 옮김</span><span><b style="color:var(--askc)">┅</b> 요청 → GPT 반영</span><span><b style="color:var(--muted)">┈</b> 예정</span></div>
   <div class="dpanel" id="dpanel"></div>
 
   <h2>로컬 서버 <small id="srvNote"></small></h2>
@@ -190,7 +190,7 @@ async function refresh(){
   try{ STAT=await (await fetch('/api/status',{cache:'no-store'})).json(); SUM=await (await fetch('/api/summary',{cache:'no-store'})).json(); }
   catch(e){ STAT=null; SUM=null; }
   const s=$('srv'); s.className='srv '+(!STAT?'off':STAT.regenerating?'busy':'on');
-  s.querySelector('span').textContent=!STAT?'로컬 서버 꺼짐 — Claude에게 “로컬호스트 다시 띄워줘”':STAT.regenerating?'계획설계 다시 생성 중…':'로컬 서버 켜짐 · '+location.host;
+  s.querySelector('span').textContent=!STAT?'로컬 서버 꺼짐 — GPT에게 “로컬호스트 다시 띄워줘”':STAT.regenerating?'계획설계 다시 생성 중…':'로컬 서버 켜짐 · '+location.host;
   $('srvNote').textContent=STAT?`마지막 자동 재생성 ${STAT.lastAuto||'—'} · 계획설계는 조닝 ${STAT.planZoning===STAT.zoningUpdated?'최신 기준':'이전 기준 (다시 생성 필요)'}`:'꺼져 있으면 저장·재생성이 되지 않습니다';
   render();
 }
@@ -242,7 +242,7 @@ function renderDetail(){ const st=WF.stages.find(s=>s.id===selId); if(!st) retur
         ${st.history?`<span>버전 기록</span><div><code>${esc(st.history)}</code></div>`:''}
         ${st.api?`<span>API</span><div><code>${esc(st.api)}</code></div>`:''}
         ${st.generator?`<span>생성기</span><div><code>${esc(st.generator)}</code></div>`:''}
-        ${st.comments?`<span>수정 요청</span><div>페이지에서 객체를 고르고 <b>✦ Claude에게 수정 요청</b></div>`:''}
+        ${st.comments?`<span>수정 요청</span><div>페이지에서 객체를 고르고 <b>✦ GPT에게 수정 요청</b></div>`:''}
       </div>
       ${st.ask?`<div class="say"><span>대화창에서</span><q>${esc(st.ask)}</q><span class="sp"></span><button class="btn" data-copy="${esc(st.ask)}">복사</button></div>`:''}
     </div>`; }
@@ -270,7 +270,7 @@ $('themeBtn').onclick=()=>{ const r=document.documentElement; const c=r.dataset.
 const DM={z:null,p:null,gen:null,md:null,ctx:null,legal:null,reqs:null,zipSize:null,sel:null};
 const ZC={unit:'#dbe8fb',corridor:'#efece5',core:'#c7cdd3',lobby:'#d6e8de',community:'#cfe8d6',retail:'#f7dcb6',public:'#e6d6f1',parking:'#e3e7ea',aisle:'#efebe2',ramp:'#f6cdc2',mep:'#d8dcd4'};
 const RC={'거실':'#dbe8fb','거실·주방':'#dbe8fb','거실·침실':'#dbe8fb','침실1':'#e6defb','침실2':'#e6defb','침실(알코브)':'#ece6fb','주방·식당':'#fbefd6','주방':'#fbefd6','욕실':'#d4eff0','현관':'#ebebeb','수납':'#efefef','다용도실':'#efefef','드레스룸':'#efefef','복도(세대)':'#f2f2f2'};
-const MODE={auto:'자동',manual:'수동',claude:'Claude',planned:'예정'};
+const MODE={auto:'자동',manual:'수동',claude:'GPT',planned:'예정'};
 const KIND={page:'페이지',data:'데이터',tool:'생성기',you:'대화',doc:'문서',file:'원자료',planned:'예정'};
 async function dmLoad(){
   const get=async(u,t)=>{ try{ const r=await fetch(u,{cache:'no-store'}); if(!r.ok) return null; return t? await r.text() : await r.json(); }catch(e){ return null; } };
@@ -343,7 +343,7 @@ function jsonView(o){ let t=JSON.stringify(prune(o),null,2); t=t.replace(/\[\s*\
 function hl(t){ return esc(t).replace(/(&quot;[^&]*?&quot;)(\s*:)/g,'<span class="k">$1</span>$2').replace(/:\s(&quot;[^&]*?&quot;)/g,': <span class="s">$1</span>').replace(/:\s(-?[\d.]+)/g,': <span class="n">$1</span>').replace(/(… [^&<]*)/g,'<span class="c">$1</span>'); }
 function snippet(n){ const z=DM.z, p=DM.p;
   switch(n.snippet){
-  case 'zip': return {lang:'text',t:`원자료 패키지${DM.zipSize?` · ${(DM.zipSize/1048576).toFixed(1)} MB`:''}\n(토지대장·지적·용도지역·도로·법규 조사 자료)\n\n→ Claude가 읽고 대지·법규 정리(.md)를 만듦`};
+  case 'zip': return {lang:'text',t:`원자료 패키지${DM.zipSize?` · ${(DM.zipSize/1048576).toFixed(1)} MB`:''}\n(토지대장·지적·용도지역·도로·법규 조사 자료)\n\n→ GPT가 읽고 대지·법규 정리(.md)를 만듦`};
   case 'legal': { const L=DM.legal; if(!L) return {lang:'text',t:'불러오는 중…'}; return {lang:'json',t:'// legal/…_legal.json — 판정은 페이지에서 계산, 여기는 가정값·사람 판정·요약만\n'+jsonView({schema:L.schema,updated:L.updated,assumptions:L.assumptions,overrides:L.overrides,summary:L.summary})}; }
   case 'fire': { if(!p) return {lang:'text',t:'불러오는 중…'}; const f=pflo('4F'); const fi=f&&f.fire; if(!fi) return {lang:'text',t:'소방 결과 없음'};
     const door=f.openings.find(o=>/→ 방화문/.test(o.type)); const wall=f.walls.find(w=>w.fire&&w.fire.boundary&&!w.fire.party);
@@ -362,7 +362,7 @@ function snippet(n){ const z=DM.z, p=DM.p;
   case 'outline': { let o=null; try{ o=JSON.parse(localStorage.getItem('site-1126010200101160049-footprint-v1-plans')||'null'); }catch(e){}
     return {lang:'json',t:o?'// 브라우저 저장 (localStorage)\n'+jsonView(o):'// 브라우저 저장 (localStorage: site-1126010200101160049-footprint-v1-plans)\n'+jsonView({cov:60,plans:[{id:'user',name:'사용자안',pts:[[6,0],[31.8,0],[31.8,41]]},{id:'alt1',name:'대안 1',pts:[[6,0],[31.8,0]]}]})+'\n// 이 브라우저에서 외곽선 편집기를 http로 열면 실제 값이 보입니다'}; }
   case 'mass': return {lang:'json',t:'// 페이지 안에 포함된 데이터 (사용자안 기준)\n'+jsonView({floors:(z?z.floors:[]).filter(f=>f.level>0).map(f=>({id:f.id,level:f.level,height:f.height,outline:f.outline}))})};
-  case 'zedit': return {lang:'text',t:'편집 도구\n  선택 · 벽 선택(W) · 외곽선 편집\n  구역 팔레트: 세대 / 복도 / 코어 / 로비 / 커뮤니티 / 근생 / 공공 / 주차 / 차로 / 램프 / 설비\n  Shift 여러 개 · 범위 선택 · ✦ Claude에게 수정 요청 (C)\n\n저장: 바뀔 때마다 POST /api/zoning → zoning.json\n확인: 건폐율·용적률·주차·비주거·세대 면적·창·복도 접함·코어 적층·램프 경사'};
+  case 'zedit': return {lang:'text',t:'편집 도구\n  선택 · 벽 선택(W) · 외곽선 편집\n  구역 팔레트: 세대 / 복도 / 코어 / 로비 / 커뮤니티 / 근생 / 공공 / 주차 / 차로 / 램프 / 설비\n  Shift 여러 개 · 범위 선택 · ✦ GPT에게 수정 요청 (C)\n\n저장: 바뀔 때마다 POST /api/zoning → zoning.json\n확인: 건폐율·용적률·주차·비주거·세대 면적·창·복도 접함·코어 적층·램프 경사'};
   case 'zoning': { if(!z) return {lang:'text',t:'불러오는 중…'}; const f=flo('4F'); return {lang:'json',t:'// zoning.json (4F만 펼침)\n'+jsonView({schema:z.schema,updated:z.updated,project:{name:z.project.name},params:z.params,floors:[f],comments:z.comments})}; }
   case 'claude': { const c=p&&[...p.comments].reverse().find(c=>c.reply); return {lang:'json',t:c?'// 계획설계 요청 하나 (plan.json › comments)\n'+jsonView(c):'요청이 없습니다'}; }
   case 'gen': { const L=(DM.gen||'').split('\n'); const pick=[]; const grab=(re,n)=>{ const i=L.findIndex(l=>re.test(l)); if(i>=0) pick.push(...L.slice(i,i+n),''); };
@@ -377,7 +377,7 @@ function renderDM(){ const D=WF.dataflow; if(!D) return; const L=$('lanes');
   L.style.setProperty('--nl',D.lanes.length); L.innerHTML=D.lanes.map((ln,i)=>`<div class="lane"><h5>${esc(ln)}</h5>${D.nodes.filter(n=>n.lane===i).map(n=>`<div class="dnode ${n.kind} ${n.id===DM.sel?'sel':''}" data-n="${n.id}"><div class="dthumb">${thumb(n)}</div><div class="dt">${esc(n.title)}<span class="dk">${KIND[n.kind]||n.kind}</span></div><div class="dp">${esc(n.path)}</div></div>`).join('')}</div>`).join('');
   requestAnimationFrame(drawEdges); if(!DM.sel) DM.sel='zedit'; focusNode(DM.sel,false); }
 function chainFrom(id,dir){ const E=WF.dataflow.edges, seen=new Set([id]), steps=[]; const q=[id];
-  const kindOf=x=>(WF.dataflow.nodes.find(n=>n.id===x)||{}).kind; const actor=x=>['page','you'].includes(kindOf(x)); // 페이지·Claude는 '고치는 주체' — 사슬의 시작으로만
+  const kindOf=x=>(WF.dataflow.nodes.find(n=>n.id===x)||{}).kind; const actor=x=>['page','you'].includes(kindOf(x)); // 페이지·GPT는 '고치는 주체' — 사슬의 시작으로만
   while(q.length){ const cur=q.shift(); if(cur!==id&&actor(cur)&&dir<0) continue;
     E.filter(e=>(dir>0?e[0]===cur:e[1]===cur)&&(cur===id||(dir>0?!actor(e[0]):e[3]!=='claude'))).forEach(e=>{ const nx=dir>0?e[1]:e[0]; if(seen.has(nx)) return; steps.push(e); seen.add(nx); q.push(nx); }); }
   return {nodes:seen,steps}; }

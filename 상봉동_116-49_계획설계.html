@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>상봉동 116-49 계획설계</title>
+<title>상봉동 116-49</title>
 <style>
 :root{
   --bg:#f4f2ee; --panel:#fff; --ink:#1d2326; --muted:#5f6b70; --line:#d9d5cc; --chip:#eef1f3; --canvas:#fbfaf7;
@@ -183,29 +183,107 @@ aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;pa
 .dim{fill:var(--muted);font-variant-numeric:tabular-nums}
 .side{fill:var(--accent);font-weight:700}
 @media (max-width:1100px){.app{grid-template-columns:130px minmax(0,1fr) 290px}.hint{display:none}}
+/* ---- 단순화 셸: 2D/3D + GPT 요청만 ---- */
+header .tabs button{min-width:52px;font-weight:700}
+.more{position:relative} .more>summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:2px 9px;font-weight:700;color:var(--muted)} .more>summary::-webkit-details-marker{display:none}
+.more[open]>summary{color:var(--ink)} .more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;min-width:170px;display:flex;flex-direction:column}
+.more .menu a{padding:6px 9px;border-radius:7px;text-decoration:none;color:inherit;font-size:12.5px;white-space:nowrap} .more .menu a:hover{background:var(--chip)} .more .menu small{color:var(--muted);padding:6px 9px 2px;font-size:11px}
+aside details{border-top:1px solid var(--line);padding-top:2px} aside details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px} aside details>summary::-webkit-details-marker{display:none}
+aside details>summary h2{margin:8px 0;display:flex;align-items:center;gap:6px;flex:1} aside details>summary h2::before{content:'▸';color:var(--muted);font-size:11px;transition:transform .15s} aside details[open]>summary h2::before{transform:rotate(90deg)}
+.issn{font-weight:700;font-size:11px;border-radius:9px;padding:0 7px;background:var(--chip);color:var(--muted)} .issn.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)} .issn.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lgrp{font-size:11px;color:var(--muted);margin:6px 0 2px;font-weight:700}
+.sitecard{position:absolute;left:10px;top:44px;z-index:3;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;max-width:290px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sitecard b{font-size:12.5px} .sitecard .r{display:grid;grid-template-columns:72px 1fr;gap:1px 8px;margin-top:5px} .sitecard .r span:nth-child(odd){color:var(--muted)} .sitecard .x{float:right;cursor:pointer;color:var(--muted);margin-left:8px}
+.sitecard .ok{color:var(--ok);font-weight:700} .sitecard .bad{color:var(--bad);font-weight:700}
+
+/* 레이어 드롭다운 */
+.lyrdrop{position:absolute;right:58px;top:10px;z-index:6;font-size:12.5px}
+.lyrbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:5px 11px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)} .lyrbtn span{color:var(--muted);font-weight:500;margin-left:2px}
+.lyrdrop.open .lyrbtn{border-color:var(--accent)}
+.lyrpanel{display:none;position:absolute;right:0;top:calc(100% + 6px);width:270px;max-height:calc(100vh - 160px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px}
+.lyrdrop.open .lyrpanel{display:block}
+.lyrhead{display:flex;flex-direction:column;padding:4px 6px 6px;border-bottom:1px solid var(--line);margin-bottom:4px} .lyrhead span{color:var(--muted);font-size:11px}
+.lyrg,.lyrr{display:grid;grid-template-columns:14px 24px 24px 12px 1fr auto;align-items:center;gap:4px;padding:3px 4px;border-radius:7px}
+.lyrg{margin-top:4px;background:var(--chip)} .lyrg b{font-size:12px} .lyrg a{font-size:11px;text-decoration:none;color:var(--accent)}
+.lyrr{padding-left:14px} .lyrr:hover{background:var(--chip)} .lyrr.off .nm{color:var(--muted)} .lyrr.lk .nm::after{content:' (잠김)';color:var(--muted);font-size:10.5px}
+.lyrg i,.lyrr i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.ic{border:0;background:none;cursor:pointer;font-size:13px;padding:0;width:24px;height:22px;border-radius:5px;color:inherit} button.ic:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.solo{border:1px solid var(--line);background:none;border-radius:6px;font-size:10.5px;color:var(--muted);cursor:pointer;padding:0 5px;visibility:hidden} .lyrr:hover .solo{visibility:visible}
+.lyrfoot{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 2px;border-top:1px solid var(--line);margin-top:6px;color:var(--muted);font-size:11px}
+/* 오른쪽 패널(이슈·요청·선택·범례) 숨김 — 2D/3D 화면을 넓게. 스크립트가 쓰는 요소라 지우지 않고 숨김 */
+aside{display:none!important}
+.app{grid-template-columns:170px minmax(0,1fr)!important}
+@media (max-width:1100px){.app{grid-template-columns:130px minmax(0,1fr)!important}}
+
+.grip{cursor:grab;color:var(--muted);font-size:12px;user-select:none} .lyrg[draggable],.lyrr[draggable]{cursor:default} .dragging{opacity:.4}
+.dropA{box-shadow:inset 0 2px 0 var(--accent)} .dropB{box-shadow:inset 0 -2px 0 var(--accent)}
+/* 실 분리 보기 (더블클릭) */
+.isocard{position:absolute;left:10px;top:48px;z-index:7;width:min(430px,calc(100% - 90px));background:var(--panel);border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:12.5px}
+.isocard .ih{display:flex;align-items:baseline;gap:8px} .isocard .ih b{font-size:15px} .isocard .ar{color:var(--muted)} .isocard .ih .btn{margin-left:auto}
+.isocard .r{display:grid;grid-template-columns:44px 1fr;gap:3px 10px;margin-top:7px} .isocard .r>span:nth-child(odd){color:var(--muted)} .isocard small{color:var(--muted)}
+.isocard .sh{color:var(--accent);font-size:13.5px} .isocard .note{margin-top:7px;padding:6px 8px;border-radius:8px;background:var(--chip);font-size:12px}
+.isocard .act{display:flex;gap:6px;margin-top:8px;align-items:center}
+
+.lyrg.zhide b{color:var(--muted)} .lyrg.zhide b small{font-weight:400;font-size:10.5px}
+
+.app.typeMode{grid-template-columns:0 minmax(0,1fr)!important} .typeback{position:absolute;right:12px;bottom:70px;z-index:8;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+
+.isocard .edbar{display:flex;gap:6px;align-items:center;margin-top:6px} .isocard .edbar:empty{display:none} .isocard .dirty{color:#e8590c;font-weight:700;font-size:12px}
+
+#askHdr,#askBtn{display:none!important}
+
+
+.emptyguide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:min(440px,calc(100% - 40px));background:var(--panel);border:1.5px solid var(--accent);border-radius:14px;padding:16px 18px;box-shadow:0 12px 36px rgba(0,0,0,.22);font-size:13px}
+.emptyguide b{font-size:15px} .emptyguide p{margin:6px 0 8px;color:var(--muted)} .emptyguide ol{margin:0 0 12px 18px;padding:0;display:grid;gap:4px} .emptyguide ol b{font-size:13px} .emptyguide small{color:var(--muted)}
+.emptyguide .btn{display:inline-block;text-decoration:none} .emptyguide .hint2{display:block;margin-top:8px;color:var(--muted);font-size:11.5px}
+
+.drawbar{position:absolute;left:330px;justify-content:flex-start;top:8px;width:max-content;max-width:calc(100% - 480px);z-index:6;display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--panel) 96%,transparent);border:1px solid var(--line);border-radius:11px;padding:4px 6px;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:12px;flex-wrap:wrap}
+.drawbar .dl{font-weight:800;color:var(--muted);padding:0 4px} .drawbar .sep{width:1px;height:18px;background:var(--line);margin:0 2px}
+.drawbar button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:3px 9px;font-weight:700;cursor:pointer;font-size:12px} .drawbar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.drawbar select{font-size:12px;border:1px solid var(--line);border-radius:7px;padding:2px 4px;background:var(--panel);color:var(--ink)} .drawbar .dhint{color:var(--muted);font-size:11.5px;padding-left:4px;max-width:330px}
+
+/* 알림 배너는 아래쪽 (그리기 막대를 가리지 않게) */
+#banner{top:auto!important;bottom:72px!important}
+
+/* 3D 화면에서도 세대 카드 표시 (왼쪽 위 3D 옵션과 겹치지 않게 오른쪽 위) */
+.app:has(#v3d.on) .isocard{left:auto;right:10px}
+
+/* 평면도 = three.js 정사영 (SVG는 보이지 않는 입력 층) */
+body.glplan svg#plan{opacity:0;position:relative;z-index:2}
+.glp-canvas{position:absolute;inset:0;z-index:0;display:block}
+.glp-labels{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.glp-g{position:absolute;inset:0}
+.glp-t{position:absolute;left:0;top:0;white-space:nowrap;line-height:1;font-family:inherit;transform-origin:0 0;color:var(--ink)}
+.glp-t.halo{text-shadow:0 0 2px var(--panel),0 0 2px var(--panel),0 0 3px var(--panel)}
+body.glplan #planPane > :not(svg):not(canvas):not(.glp-labels){z-index:3}
+body.glplan #planPane > .lyrdrop{z-index:6}
+body.glplan #planPane > .sitecard{z-index:4}
+
+/* 실습: 조닝은 별도 조닝 편집기에서 — 계획설계 화면의 그리기 막대 숨김 */
+#drawBar,#emptyGuide{display:none!important}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <a class="hub-link" href="index.html" title="작업 허브 (전체 워크플로)" style="text-decoration:none;font-size:12px;font-weight:700;border:1px solid currentColor;border-radius:7px;padding:2px 8px;margin-right:8px;color:inherit;opacity:.75;white-space:nowrap">⌂ 허브</a><h1>상봉동 116-49 · 계획설계</h1>
-    <div class="tabs" id="tabs"><button data-t="plan" class="on">평면</button><button data-t="3d">3D</button><button data-t="type">타입</button><button data-t="sum">세대·이슈</button></div>
-    <a href="상봉동_116-49_조닝편집기.html" target="_blank" title="조닝은 별도 페이지에서 수정">조닝 편집기 ↗</a>
+    <h1>상봉동 116-49</h1>
+    <div class="tabs" id="tabs"><button data-t="plan" class="on">2D</button><button data-t="3d">3D</button><button data-t="type">타입</button><button data-t="sum">세대·이슈</button></div>
     <span class="sp"></span>
     <button class="askhdr" id="askHdr" title="선택한 객체에 수정 요청 (C)">💬 수정 요청 <b id="askHdrN">0</b></button>
     <span class="save" id="save"><i></i><span id="saveTxt">불러오는 중…</span></span>
     <button class="btn sm" id="themeBtn">◐</button>
+    <details class="more"><summary title="다른 검토 페이지">⋯</summary><div class="menu"><small>편집</small><a href="상봉동_116-49_조닝편집기.html" target="_blank">조닝 편집기</a><a href="상봉동_116-49_건축외곽선_편집기.html" target="_blank">외곽선</a><a href="상봉동_116-49_매스스터디.html" target="_blank">매스</a><small>검토</small><a href="상봉동_116-49_법규인허가.html" target="_blank">법규·인허가</a><a href="상봉동_116-49_소방피난.html" target="_blank">소방·피난</a><a href="상봉동_116-49_설비.html" target="_blank">설비</a><a href="상봉동_116-49_구조.html" target="_blank">구조</a><a href="상봉동_116-49_공사비.html" target="_blank">공사비</a><small>전체</small><a href="상봉동_116-49_대지조사.md" target="_blank">대지 정리 (.md)</a><a href="hub.html" target="_blank">작업 허브 (워크플로)</a></div></details>
   </header>
   <nav id="floors"></nav>
   <main id="center">
     <div class="pane on" id="planPane">
-      <svg id="plan" xmlns="http://www.w3.org/2000/svg"><g id="gSite"></g><g id="gRooms"></g><g id="gFix"></g><g id="gPark"></g><g id="gWalls"></g><g id="gOps"></g><g id="gCore"></g><g id="gLabels"></g><g id="gSel"></g><g id="gPins"></g></svg>
+      <svg id="plan" xmlns="http://www.w3.org/2000/svg"><g id="gSite"></g><g id="gRooms"></g><g id="gZone"></g><g id="gFix"></g><g id="gPark"></g><g id="gWalls"></g><g id="gOps"></g><g id="gCore"></g><g id="gLabels"></g><g id="gSel"></g><g id="gPins"></g></svg>
       <div class="ovl" id="ovl">
         <span class="chipbtn" style="cursor:default">선택 대상</span>
         <button class="chipbtn on" data-f="all">전체</button><button class="chipbtn" data-f="room">실</button><button class="chipbtn" data-f="wall">벽</button><button class="chipbtn" data-f="opening">문·창</button><button class="chipbtn" data-f="core">계단·승강기</button>
       </div>
       <svg class="north" id="north" viewBox="-23 -23 46 46"></svg>
-      <div class="hint">클릭=선택 · Shift+클릭=여러 개 · 빈 곳 드래그=범위 선택 · 우클릭/Space+드래그=이동 · 휠=확대 · C=Claude에게 요청 · Esc=선택 해제 · F=화면 맞춤 · PageUp/Down=층 이동</div>
+      <div class="hint">클릭=선택 · Shift+클릭=여러 개 · 빈 곳 드래그=범위 선택 · 우클릭/Space+드래그=이동 · 휠=확대 · C=GPT에게 요청 · Esc=선택 해제 · F=화면 맞춤 · PageUp/Down=층 이동</div>
       <div class="coord" id="coord"></div>
     </div>
     <div class="pane" id="v3d">
@@ -229,15 +307,15 @@ aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;pa
         <div class="ttool" id="ttool"></div>
         <div class="tpal" id="tpal"></div>
         <div class="tstage" id="tstage"><svg id="tsvg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="tHatch" width="0.4" height="0.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.4" height="0.4" fill="#fff4f2"/><line x1="0" y1="0" x2="0" y2="0.4" stroke="#d92d20" stroke-width="0.08"/></pattern></defs><g id="tgRooms"></g><g id="tgWalls"></g><g id="tgOps"></g><g id="tgCore"></g><g id="tgLabels"></g><g id="tgEdit"></g><g id="tgPins"></g></svg>
-          <div class="hint" style="right:10px">클릭=실·문·창·벽 선택 · Shift=여러 개 · E=실 편집 켜기/끄기 (편집 중: 문 끌기=문 이동, 실 끌기=이동·맞바꿈, 경계선 끌기=칸막이, 태그=실 배치) · 우클릭/Space 드래그=화면 이동 · 휠=확대 · F=맞춤 · C=Claude에게 요청</div></div>
+          <div class="hint" style="right:10px">클릭=실·문·창·벽 선택 · Shift=여러 개 · E=실 편집 켜기/끄기 (편집 중: 문 끌기=문 이동, 실 끌기=이동·맞바꿈, 경계선 끌기=칸막이, 태그=실 배치) · 우클릭/Space 드래그=화면 이동 · 휠=확대 · F=맞춤 · C=GPT에게 요청</div></div>
       </div>
     </div>
     <div class="pane" id="sumPane"></div>
     <div class="banner" id="banner"></div>
     <div class="loading" id="loading">계획설계 데이터를 불러오는 중…</div>
-    <button class="askbtn" id="askBtn"><span class="spark">✦</span>Claude에게 수정 요청<span class="cnt">1개</span><kbd>C</kbd></button>
+    <button class="askbtn" id="askBtn"><span class="spark">✦</span>GPT에게 수정 요청<span class="cnt">1개</span><kbd>C</kbd></button>
     <div class="composer" id="composer">
-      <h4><span class="spark">✦</span> Claude에게 수정 요청 <span style="margin-left:auto;color:var(--muted);font-weight:400;font-size:11.5px">Enter 보내기 · Shift+Enter 줄바꿈</span></h4>
+      <h4><span class="spark">✦</span> GPT에게 수정 요청 <span style="margin-left:auto;color:var(--muted);font-weight:400;font-size:11.5px">Enter 보내기 · Shift+Enter 줄바꿈</span></h4>
       <div class="chips" id="cmpChips"></div>
       <textarea id="cmpText" placeholder="무엇을 바꿀까요?&#10;예) 이 문을 반대쪽으로 / 창을 2.4m로 넓혀줘 / 욕실과 수납을 바꿔줘"></textarea>
       <div class="sugg" id="cmpSugg"></div>
@@ -245,19 +323,15 @@ aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;pa
     </div>
   </main>
   <aside>
-    <h2 style="display:flex;align-items:center;gap:6px">💬 수정 요청 <span id="cmtCount" style="font-weight:400"></span><button class="btn sm" id="cmtFilter" style="margin-left:auto">완료도 보기</button></h2>
-    <div class="empty" style="margin-bottom:6px">벽·문·창·실·계단·승강기를 선택하고 <b class="spark">✦ Claude에게 수정 요청</b>을 누르세요. 대화창에서 “계획설계 요청 반영해줘”라고 하면 Claude가 반영합니다.</div>
+    <details id="issBox"><summary><h2>⚠ 이슈 <span class="issn" id="issN"></span></h2></summary><div class="empty" id="issAll" style="margin-bottom:4px"></div><div id="floorIssues"></div></details>
+    <details id="cmtBox"><summary><h2>💬 GPT 요청 <span id="cmtCount" style="font-weight:400"></span><button class="btn sm" id="cmtFilter" style="margin-left:auto">완료도 보기</button></h2></summary>
+    <div class="empty" style="margin-bottom:6px">벽·문·창·실·계단·승강기를 선택하고 <b class="spark">✦ GPT에게 수정 요청</b>을 누르세요. 대화창에서 “계획설계 요청 반영해줘”라고 하면 GPT가 반영합니다.</div>
     <div id="cmtList"></div>
+    </details>
     <h2 id="selTitle">선택</h2>
     <div id="selInfo"></div>
-    <h2>이 층 이슈</h2>
-    <div id="floorIssues"></div>
-    <h2>표시</h2>
-    <div class="layers" id="layers"></div>
-    <h2>벽 범례</h2>
-    <div class="legend" id="legend"></div>
-    <h2>생성 정보</h2>
-    <div class="empty" id="genInfo"></div>
+    <details><summary><h2>벽 범례</h2></summary><div class="legend" id="legend"></div></details>
+    <details><summary><h2>생성 정보</h2></summary><div class="empty" id="genInfo"></div></details>
   </aside>
 </div>
 <div class="toast" id="toast"></div>
@@ -285,12 +359,12 @@ function setSave(c,t){ $('save').className='save '+c; $('saveTxt').textContent=t
 async function load(){
   if(!location.protocol.startsWith('http')){ $('loading').innerHTML='로컬 서버 주소로 열어 주세요.<br><code>http://localhost:8766/상봉동_116-49_계획설계.html</code>'; return; }
   try{ const r=await fetch('/api/plan',{cache:'no-store'}); if(!r.ok) throw new Error(r.status); doc=await r.json(); }
-  catch(e){ $('loading').innerHTML='계획설계 파일이 없습니다. Claude에게 생성을 요청하세요.<br>('+e.message+')'; return; }
+  catch(e){ $('loading').innerHTML='계획설계 파일이 없습니다. GPT에게 생성을 요청하세요.<br>('+e.message+')'; return; }
   $('loading').remove(); doc.comments=doc.comments||[];
   cur=Math.max(0,doc.floors.findIndex(f=>f.id==='4F'));
   setSave('ok','불러옴 · '+new Date(doc.generated).toLocaleString('ko-KR',{hour12:false}));
-  $('genInfo').innerHTML=`조닝(${new Date(doc.source.zoningUpdated).toLocaleString('ko-KR',{hour12:false})})으로 생성 · ${new Date(doc.generated).toLocaleString('ko-KR',{hour12:false})}<br>벽 ${doc.floors.reduce((a,f)=>a+f.walls.length,0)} · 문 ${count('door')} · 창 ${count('window')} · 계단 ${doc.floors.reduce((a,f)=>a+f.stairs.length,0)} · 승강기 ${doc.floors.reduce((a,f)=>a+f.elevators.length,0)}<br>타입 ${(doc.types||[]).length}개 (편집 ${(doc.types||[]).filter(t=>t.edited).length}).<br>조닝을 고친 뒤 Claude에게 “계획설계 다시 생성해줘”라고 하면 요청 코멘트·타입 편집은 유지한 채 다시 만듭니다.`;
-  renderLegend(); renderLayers(); restorePending(); renderAll({fit:true}); knownConf=new Set((doc.conflicts||[]).map(c=>c.id)); { const n=(doc.conflicts||[]).filter(c=>!c.acked).length; if(n) showBanner(`⚡ 조닝 변경 충돌 <b>${n}건</b>이 확인되지 않았습니다 <button class="btn sm" id="bnGo">세대·이슈에서 보기</button>`,true), $('bnGo').onclick=()=>{ showBanner(''); setTab('sum'); }; } setTimeout(pollStatus,1500);
+  $('genInfo').innerHTML=`조닝(${new Date(doc.source.zoningUpdated).toLocaleString('ko-KR',{hour12:false})})으로 생성 · ${new Date(doc.generated).toLocaleString('ko-KR',{hour12:false})}<br>벽 ${doc.floors.reduce((a,f)=>a+f.walls.length,0)} · 문 ${count('door')} · 창 ${count('window')} · 계단 ${doc.floors.reduce((a,f)=>a+f.stairs.length,0)} · 승강기 ${doc.floors.reduce((a,f)=>a+f.elevators.length,0)}<br>타입 ${(doc.types||[]).length}개 (편집 ${(doc.types||[]).filter(t=>t.edited).length}).<br>조닝을 고친 뒤 GPT에게 “계획설계 다시 생성해줘”라고 하면 요청 코멘트·타입 편집은 유지한 채 다시 만듭니다.`;
+  renderLegend(); renderLayers(); restorePending(); renderAll({fit:true}); knownConf=new Set((doc.conflicts||[]).map(c=>c.id)); { const n=(doc.conflicts||[]).filter(c=>!c.acked).length; if(n) showBanner(`⚡ 조닝 변경 충돌 <b>${n}건</b>이 확인되지 않았습니다 <button class="btn sm" id="bnGo">이슈 보기</button>`,true), $('bnGo').onclick=()=>{ showBanner(''); setTab('sum'); }; } setTimeout(pollStatus,1500); setTimeout(()=>{ const m=location.hash.match(/^#type=(.+)/); if(m){ const k=decodeURIComponent(m[1]); if(typeBy(k)) openType(k); } else { const m2=location.hash.match(/^#iso=(.+)/); if(m2&&window.openIsoType) window.openIsoType(decodeURIComponent(m2[1])); } },0);   // #type=<타입 키> → 그 타입 편집 화면으로 열기 (공동주택 01 단위세대)
 }
 const count=k=>doc.floors.reduce((a,f)=>a+f.openings.filter(o=>o.kind===k).length,0);
 let saveTimer=null;
@@ -299,7 +373,7 @@ async function doSave(){ saveTimer=null;
     setSave('ok','저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour12:false})+' · '+j.path); pendingBackup(false); if(saveFailed){ saveFailed=false; showBanner(''); toast('서버가 다시 연결되어 보관 중이던 요청을 저장했습니다'); }
     if(j.generated&&j.generated!==doc.generated) toast('계획설계가 새로 생성됐습니다 — 새로고침하면 최신 평면이 보입니다 (요청은 저장됨)'); }
   catch(e){ setSave('err','저장 실패 — 다시 시도 중'); pendingBackup(true); saveFailed=true;
-    showBanner(`⚠ 로컬 서버에 연결되지 않아 요청을 저장하지 못했습니다. 이 브라우저에 보관하고 5초마다 다시 저장합니다. 서버가 꺼졌다면 Claude에게 “로컬호스트 다시 띄워줘”라고 하세요.`,true);
+    showBanner(`⚠ 로컬 서버에 연결되지 않아 요청을 저장하지 못했습니다. 이 브라우저에 보관하고 5초마다 다시 저장합니다. 서버가 꺼졌다면 GPT에게 “로컬호스트 다시 띄워줘”라고 하세요.`,true);
     clearTimeout(saveTimer); saveTimer=setTimeout(doSave,5000); } }
 let saveFailed=false; const PKEY='sangbong-plan-pending-comments';
 function pendingBackup(on){ try{ if(on) localStorage.setItem(PKEY,JSON.stringify(doc.comments)); else localStorage.removeItem(PKEY); }catch(e){} }
@@ -521,7 +595,7 @@ function renderSelInfo(){ const infos=sel.map(t=>({t,o:objIn(t.fid,t.id)})).filt
     }
     html=`<div class="info">${html}</div>`;
   } else { html=`<div class="chips">${infos.map(({t,o})=>`<span class="chip">${esc(label(t.fid,o))}</span>`).join('')}</div>`; }
-  $('selInfo').innerHTML=html+`<button class="sendbtn big" id="askSide">✦ Claude에게 ${infos.length>1?'선택 '+infos.length+'개':'이 객체'} 수정 요청</button>${tab==='type'?'<div class="empty" style="margin-top:6px">타입 요청은 이 타입을 쓰는 모든 층에 반영됩니다.</div>':''}<div class="btns"><button class="btn sm" id="selClear">선택 해제</button></div>`;
+  $('selInfo').innerHTML=html+`<button class="sendbtn big" id="askSide">✦ GPT에게 ${infos.length>1?'선택 '+infos.length+'개':'이 객체'} 수정 요청</button>${tab==='type'?'<div class="empty" style="margin-top:6px">타입 요청은 이 타입을 쓰는 모든 층에 반영됩니다.</div>':''}<div class="btns"><button class="btn sm" id="selClear">선택 해제</button></div>`;
   if($('goType')) $('goType').onclick=e=>{ e.preventDefault(); openType(e.currentTarget.dataset.k); };
   $('askSide').onclick=openComposer; $('selClear').onclick=()=>{ sel=[]; renderSel(); }; }
 function renderIssues(){ const f=F(); const list=f.issues;
@@ -582,10 +656,10 @@ $('askHdr').onclick=()=>{ if(sel.length) openComposer(); else { document.querySe
 function submitComment(){ const text=$('cmpText').value.trim(); if(!text){ const c=$('composer'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
   const targets=sel.map(snapshot).filter(Boolean); if(!targets.length) return; const n=doc.comments.reduce((m,c)=>Math.max(m,c.n||0),0)+1;
   doc.comments.push({id:'p'+Date.now().toString(36),n,text,status:'open',created:new Date().toISOString(),view:tab==='3d'?'3d':tab==='type'?'type':'2d',author:'사용자',targets});
-  $('cmpText').value=''; closeComposer(); sel=[]; scheduleSave(); renderAll(); toast(`요청 #${n} 저장됨 — 대화창에서 “계획설계 요청 반영해줘”라고 하면 Claude가 처리합니다`); }
+  $('cmpText').value=''; closeComposer(); sel=[]; scheduleSave(); renderAll(); toast(`요청 #${n} 저장됨 — 대화창에서 “계획설계 요청 반영해줘”라고 하면 GPT가 처리합니다`); }
 function renderComments(){ const list=doc.comments.slice().sort((a,b)=>(a.status==='done')-(b.status==='done')||b.n-a.n); const open=list.filter(c=>c.status!=='done').length;
   $('cmtCount').textContent=`열림 ${open} · 전체 ${list.length}`; $('cmtFilter').textContent=cmtOpenOnly?'완료도 보기':'열린 것만'; const shown=cmtOpenOnly?list.filter(c=>c.status!=='done'):list;
-  $('cmtList').innerHTML=shown.length? shown.map(c=>`<div class="cm ${c.status==='done'?'done':''}" data-id="${c.id}"><div class="cmh"><span class="cmn">#${c.n}</span><span class="cmt">${new Date(c.created).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} · ${c.view==='3d'?'3D':c.view==='type'?'타입':'평면'}</span><span class="cms">${c.status==='done'?'반영됨':'대기 중'}</span></div><div class="cmx">${esc(c.text)}</div><div class="chips">${(c.targets||[]).map(t=>`<span class="chip">${esc(t.label)}</span>`).join('')}</div>${c.reply?`<div class="cmr"><b class="spark">✦ Claude</b> ${esc(c.reply)}</div>`:''}<div class="btns"><button class="btn sm" data-a="go">위치 보기</button><button class="btn sm" data-a="done">${c.status==='done'?'다시 열기':'완료 처리'}</button><button class="btn sm danger" data-a="del">삭제</button></div></div>`).join('') : `<div class="empty">${list.length?'열린 요청이 없습니다.':'아직 요청이 없습니다.'}</div>`; }
+  $('cmtList').innerHTML=shown.length? shown.map(c=>`<div class="cm ${c.status==='done'?'done':''}" data-id="${c.id}"><div class="cmh"><span class="cmn">#${c.n}</span><span class="cmt">${new Date(c.created).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} · ${c.view==='3d'?'3D':c.view==='type'?'타입':'평면'}</span><span class="cms">${c.status==='done'?'반영됨':'대기 중'}</span></div><div class="cmx">${esc(c.text)}</div><div class="chips">${(c.targets||[]).map(t=>`<span class="chip">${esc(t.label)}</span>`).join('')}</div>${c.reply?`<div class="cmr"><b class="spark">✦ GPT</b> ${esc(c.reply)}</div>`:''}<div class="btns"><button class="btn sm" data-a="go">위치 보기</button><button class="btn sm" data-a="done">${c.status==='done'?'다시 열기':'완료 처리'}</button><button class="btn sm danger" data-a="del">삭제</button></div></div>`).join('') : `<div class="empty">${list.length?'열린 요청이 없습니다.':'아직 요청이 없습니다.'}</div>`; }
 $('cmtFilter').onclick=()=>{ cmtOpenOnly=!cmtOpenOnly; renderComments(); drawPlan(); if(tab==='3d') build3D(); };
 $('cmtList').addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'), card=e.target.closest('.cm'); if(!b||!card) return; const c=doc.comments.find(x=>x.id===card.dataset.id); if(!c) return;
   if(b.dataset.a==='go') focusComment(c.id,true);
@@ -675,7 +749,7 @@ window.addEventListener('resize',()=>{ if(tab==='type'&&doc) tfit(); if(tab==='p
 let tKey=null, tDraft=null, tVB=null, tDrag=null, tHover=null, tVF=null, tBusy=false;
 const typeBy=k=>(doc&&doc.types||[]).find(t=>t.key===k);
 const r3=v=>Math.round(v*1000)/1000, snap=v=>Math.round(v/0.05)*0.05;
-const GROUP_ORDER=['원룸','1.5룸','투룸','쓰리룸','코어','근생','공공','커뮤니티','로비','설비'];
+const GROUP_ORDER=['원룸','1.5룸','투룸','쓰리룸','59형','74형','84형','코어','근생','공공','커뮤니티','로비','설비'];
 const UNIT_NAMES=['현관','욕실','욕실2','주방','주방·식당','거실','거실·주방','거실·침실','침실1','침실2','침실3','침실(알코브)','드레스룸','수납','다용도실','복도(세대)'];
 const CORE_KINDS={stair:'계단실',ev:'승강기',vestibule:'부속실',shaft:'샤프트'};
 const tsvg=$('tsvg');
@@ -942,7 +1016,7 @@ function bindConflicts(root){ root.querySelectorAll('.cf').forEach(d=>d.onclick=
   if(c.comment){ focusComment(c.comment,true); return; }
   if(c.floor){ const fi=floorIdxOf(c.floor); if(fi>=0){ cur=fi; const f=doc.floors[fi]; const u=f.units.find(u=>u.name===c.unit); setTab('plan'); sel=u?u.rooms.map(id=>({fid:f.id,id})):[]; renderAll(); return; } }
   const k=c.typeKey&&typeBy(c.typeKey)?c.typeKey:null; if(k) openType(k); else toast('편집 내용만 남아 있고 지금 평면에는 쓰이지 않습니다'); }); }
-function updateConflictBadge(){ if(!doc) return; const n=(doc.conflicts||[]).filter(c=>!c.acked).length; const b=$('tabs').querySelector('[data-t=sum]'); b.innerHTML='세대·이슈'+(n?` <span class="bd bad">⚡${n}</span>`:''); }
+function updateConflictBadge(){ if(!doc) return; const n=(doc.conflicts||[]).filter(c=>!c.acked).length; const b=$('issN'); if(b&&n){ b.textContent='⚡ 충돌 '+n; b.className='issn bad'; } }
 let knownConf=null;
 function showBanner(html,bad){ const b=$('banner'); if(!html){ b.classList.remove('on'); return; } b.innerHTML=html; b.classList.add('on'); b.classList.toggle('bad',!!bad); }
 async function pollStatus(){ if(!doc) return; try{ const st=await (await fetch('/api/status',{cache:'no-store'})).json();
@@ -950,12 +1024,12 @@ async function pollStatus(){ if(!doc) return; try{ const st=await (await fetch('
     if(st.planGenerated&&st.planGenerated!==doc.generated){
       if(tDraft){ showBanner('조닝이 바뀌어 계획설계가 새로 생성됐습니다. 지금 편집 중인 타입을 적용하거나 취소하면 새 평면을 불러옵니다.',true); return; }
       await reloadDoc(); const fresh=(doc.conflicts||[]).filter(c=>!c.acked&&!(knownConf||new Set()).has(c.id)); knownConf=new Set((doc.conflicts||[]).map(c=>c.id));
-      if(fresh.length){ showBanner(`⚡ 조닝 변경으로 충돌 <b>${fresh.length}건</b>이 생겼습니다 <button class="btn sm" id="bnGo">세대·이슈에서 보기</button><button class="btn sm" id="bnX">닫기</button>`,true); $('bnGo').onclick=()=>{ showBanner(''); setTab('sum'); }; $('bnX').onclick=()=>showBanner('');
+      if(fresh.length){ showBanner(`⚡ 조닝 변경으로 충돌 <b>${fresh.length}건</b>이 생겼습니다 <button class="btn sm" id="bnGo">이슈 보기</button><button class="btn sm" id="bnX">닫기</button>`,true); $('bnGo').onclick=()=>{ showBanner(''); setTab('sum'); }; $('bnX').onclick=()=>showBanner('');
         toast(`조닝 변경 반영 — 충돌 ${fresh.length}건`); try{ if(window.Notification&&Notification.permission==='granted') new Notification('계획설계: 조닝 변경 충돌 '+fresh.length+'건',{body:fresh.map(c=>c.msg).slice(0,3).join('\n')}); }catch(e){} }
       else { showBanner(''); toast('조닝 변경을 계획설계에 반영했습니다 (충돌 없음)'); } return; }
     if(st.zoningUpdated&&doc.source&&st.zoningUpdated!==doc.source.zoningUpdated){ showBanner('조닝이 계획설계보다 새롭습니다 <button class="btn sm primary" id="bnRegen">계획설계 다시 생성</button>'); $('bnRegen').onclick=async()=>{ showBanner('⏳ 다시 생성 중…'); await fetch('/api/plan/regen',{method:'POST'}); pollStatus(); }; return; }
     if(!$('banner').classList.contains('bad')) showBanner('');
-  }catch(e){ showBanner('⚠ 로컬 서버(계획설계 저장·재생성)에 연결되지 않습니다. Claude에게 “로컬호스트 다시 띄워줘”라고 하세요. 지금 남기는 요청은 브라우저에 보관했다가 연결되면 저장합니다.',true); } }
+  }catch(e){ showBanner('⚠ 로컬 서버(계획설계 저장·재생성)에 연결되지 않습니다. GPT에게 “로컬호스트 다시 띄워줘”라고 하세요. 지금 남기는 요청은 브라우저에 보관했다가 연결되면 저장합니다.',true); } }
 setInterval(pollStatus,6000);
 
 
@@ -1075,7 +1149,7 @@ function buildLabels3D(){ const host=$('labels3d'); if(!host) return; host.inner
   if(document.querySelector('input[name=v3]:checked').value==='all'){ const cut=$('cutCur').checked, cl=F().level; doc.floors.forEach(g=>{ if(cut&&g.level>cl) return; const xs=g.outline.map(p=>p[0]), ys=g.outline.map(p=>p[1]); const d=document.createElement('div'); d.className='lab3d'+(g.id===F().id?' unit':'');
       d.innerHTML=`${g.id}<small>${g.units.length?g.units.length+'세대':g.level<0?'주차 '+(g.stalls||[]).length+'대':g.planType||'비주거'}</small>`; host.appendChild(d); R.labels.push({d,v:new THREE.Vector3(Math.max(...xs)+1.5,g.elev+g.height/2,-Math.min(...ys)),diag:999}); });     if($('ctx3d').checked&&CTX&&!CTX.error){ CTX.buildings.forEach(b=>{ if(b.onSite||!(b.floors>=4)) return; const cx=b.pts.reduce((a,p)=>a+p[0],0)/b.pts.length, cy=b.pts.reduce((a,p)=>a+p[1],0)/b.pts.length; const d=document.createElement('div'); d.className='lab3d'; d.innerHTML=`${esc(b.name)}<small>${b.floors}층</small>`; host.appendChild(d); R.labels.push({d,v:new THREE.Vector3(cx,b.height+1,-cy),diag:60}); });
       const road=CTX.roads.find(r=>/대로/.test(r.name)); if(road){ const vs=road.pts.filter(p=>Math.abs(p[0]-15)<40).map(p=>p[1]); var rv=vs.length?(Math.min(...vs)+Math.max(...vs))/2:-12; const d=document.createElement('div'); d.className='lab3d'; d.innerHTML='망우로<small>대로1류</small>'; host.appendChild(d); R.labels.push({d,v:new THREE.Vector3(15,0.5,-rv),diag:999}); }
-      const rl=CTX.rail[0]; if(rl){ const d=document.createElement('div'); d.className='lab3d'; d.innerHTML='철도<small>상봉역 방면</small>'; host.appendChild(d); const near=rl.pts.reduce((b,p)=>Math.hypot(p[0]-15,p[1]-20)<Math.hypot(b[0]-15,b[1]-20)?p:b,rl.pts[0]); R.labels.push({d,v:new THREE.Vector3(near[0],0.5,-near[1]),diag:999}); } }
+      const rl=CTX.rail[0]; if(rl){ const d=document.createElement('div'); d.className='lab3d'; d.innerHTML='철도<small>'+esc(rl.name||'')+'</small>'; host.appendChild(d); const near=rl.pts.reduce((b,p)=>Math.hypot(p[0]-15,p[1]-20)<Math.hypot(b[0]-15,b[1]-20)?p:b,rl.pts[0]); R.labels.push({d,v:new THREE.Vector3(near[0],0.5,-near[1]),diag:999}); } }
     positionLabels3D(); return; }
   if(!layers.labels3d) return; const f=F();
   f.rooms.forEach(r=>{ if(r.w*r.h<2.5&&r.kind!=='core') return; if(r.kind==='core'&&!['stair','vestibule','ev'].includes(r.corekind)) return; const d=document.createElement('div'); d.className='lab3d';
@@ -1159,6 +1233,756 @@ load();
 window.requestDescribe=el=>{ try{ if(!doc) return null; if(tab==='type'){ const h=el.closest('[data-id]'); if(h&&tKey){ const o=objIn('TV',tKey+'@'+h.getAttribute('data-id')); if(o) return {label:tvLabel(o),typeKey:tKey}; } const ri=el.closest('[data-i]'); if(ri&&tKey){ const T=typeBy(tKey), r=tRooms()[+ri.dataset.i]; if(r) return {label:`타입 ${T.code} · ${dispName(T,r)}`,typeKey:tKey}; } return null; }
   const h=el.closest('[data-id]'); if(h){ const o=objIn(F().id,h.getAttribute('data-id')); if(o) return {label:label(F().id,o),floor:F().id,id:o.id,view:tab}; } return null; }catch(e){ return null; } };
 window.requestFocus=t=>{ try{ if(!t.floor||!t.id) return false; const fi=floorIdxOf(t.floor); if(fi<0) return false; cur=fi; if(tab!=='plan'&&tab!=='3d') setTab('plan'); sel=[{fid:t.floor,id:t.id}]; renderAll(); return true; }catch(e){ return false; } };
+</script>
+<script>
+/* ---- 단순화 셸: 대지·조닝을 2D 레이어로, 이슈는 접기 ---- */
+(function(){
+  const ZCOL={unit:'#4f86e8',corridor:'#8a949b',lobby:'#7d8a92',core:'#4b5563',retail:'#e0508a',public:'#8b5cf6',community:'#10a37f',parking:'#c9a227',aisle:'#b59a5a',ramp:'#d9822b',mep:'#868e96'};
+  const ZNAME={unit:'세대',corridor:'복도',lobby:'로비',core:'코어',retail:'근생',public:'공공',community:'커뮤니티',parking:'주차',aisle:'차로',ramp:'램프',mep:'설비'};
+  Object.assign(layers,{sketch:true,site:true,ctx2d:true,zoning:false,zlabels:true});
+  if(!$('gCtx')){ const gc=document.createElementNS(NS,'g'); gc.id='gCtx'; $('gSite').before(gc); }
+  let Z=null, PJ=null;
+  const g=(u)=>fetch(u,{cache:'no-store'}).then(r=>{ if(!r.ok) throw r.status; return r.json(); });
+  async function loadExtra(){
+    try{ Z=await g('/api/zoning'); }catch(e){ try{ Z=await g(encodeURI('zoning/상봉동_116-49_zoning.json')); }catch(e2){ Z=null; } }
+    try{ PJ=await g('project.json'); }catch(e){ PJ=null; }
+    if(typeof loadContext==='function') loadContext();
+    drawPlan(); }
+  // ---- 레이어 드롭다운 (CAD·포토샵처럼: 👁 켜기/끄기 · 🔒 잠그기 · 끌어서 순서 = 그리는 순서, 위가 앞)
+  const LAYERS=[
+    ['조닝','#e8590c',[['zoning','조닝 구역','#e8590c',0],['zlabels','구역 이름','#e8590c',0]]],
+    ['계획설계','#1f4fd1',[['names','실 이름','#6b7479',0],['units','세대 번호','#1f4fd1',0],['doors','문','#e8590c',1],['windows','창','#2b7bd6',1],['core','계단·승강기','#4b5563',1],
+      ['walls','벽','#2b3135',1],['fix','가구·설비','#6b7479',1],['park','주차·램프','#c9a227',1],['fill','실','#8fb1e8',1]]],
+    ['대지','#c6402b',[['sketch','외곽선 (스케치)','#1c7ed6',1],['site','대지 경계·건축선·정보','#c6402b',0],['ctx2d','주변 건물','#9aa1a6',0]]]];
+  const ROW={}; LAYERS.forEach(([g,c,rows])=>rows.forEach(r=>ROW[r[0]]={g,n:r[1],col:r[2],lock:r[3]}));
+  const GOF={sketch:'gSketch',site:'gSite',ctx2d:'gCtx',zoning:'gZone',zlabels:'gZone',fill:'gRooms',names:'gLabels',units:'gLabels',walls:'gWalls',doors:'gOps',windows:'gOps',core:'gCore',park:'gPark',fix:'gFix'};
+  const KIND2L={room:'fill',troom:'fill',wall:'walls',door:'doors',window:'windows',stair:'core',elevator:'core',stall:'park',ramp:'park',fixture:'fix'};
+  const LKEY='sangbong-layers-v2'; let locks={};
+  let ORDER={groups:LAYERS.map(x=>x[0]),rows:Object.fromEntries(LAYERS.map(x=>[x[0],x[2].map(r=>r[0])]))};
+  try{ const sv=JSON.parse(localStorage.getItem(LKEY)||'null'); if(sv){ Object.assign(layers,sv.v||{}); locks=sv.l||{};
+    if(sv.o&&sv.o.groups&&sv.o.groups.length===ORDER.groups.length&&sv.o.groups.every(x=>ORDER.rows[x])&&ORDER.groups.every(gn=>(sv.o.rows[gn]||[]).length===ORDER.rows[gn].length&&ORDER.rows[gn].every(k=>sv.o.rows[gn].includes(k)))) ORDER=sv.o; } }catch(e){}
+  const saveL=()=>{ try{ localStorage.setItem(LKEY,JSON.stringify({v:Object.fromEntries(Object.keys(ROW).map(k=>[k,!!layers[k]])),l:locks,o:ORDER})); }catch(e){} };
+  const flatRows=()=>ORDER.groups.flatMap(gn=>ORDER.rows[gn]);
+  // 레이어 순서 → SVG 그룹 순서 (목록 위 = 앞에 그림). 선택·핀은 항상 맨 앞
+  function applyOrder(){ const svg_=$('plan'); if(!svg_) return; const gs=[]; flatRows().forEach(k=>{ const id=GOF[k]; if(!gs.includes(id)) gs.push(id); });
+    const anchor=$('gSel'); gs.slice().reverse().forEach(id=>{ const n=$(id); if(n) svg_.insertBefore(n,anchor); });
+    const PLAN_G=['gRooms','gLabels','gWalls','gOps','gCore','gPark','gFix']; PLAN_G.forEach(id=>{ const n=$(id); if(n) n.style.display=layers.zoning?'none':''; }); }
+  function bringTop(k){ const gn=ROW[k].g; ORDER.groups=[gn,...ORDER.groups.filter(x=>x!==gn)]; ORDER.rows[gn]=[k,...ORDER.rows[gn].filter(x=>x!==k)]; }
+  // 잠근 레이어·꺼진 레이어의 객체는 클릭·범위 선택에서 빠짐
+  const basePick=pickKindOk; pickKindOk=function(k){ const L=KIND2L[k]; if(tab==='plan'&&L&&(locks[L]||!layers[L])) return false; return basePick(k); };   // 레이어 보기·잠금은 2D에만
+  function ensureDrop(){ if($('lyrDrop')) return; const d=document.createElement('div'); d.className='lyrdrop'; d.id='lyrDrop';
+    d.innerHTML='<button class="lyrbtn" id="lyrBtn" title="레이어 (L)">▤ 레이어 <span id="lyrSum"></span> ▾</button><div class="lyrpanel" id="lyrPanel"></div>';
+    $('planPane').appendChild(d);
+    $('lyrBtn').onclick=e=>{ e.stopPropagation(); d.classList.toggle('open'); };
+    document.addEventListener('pointerdown',e=>{ if(!d.contains(e.target)) d.classList.remove('open'); });
+    document.addEventListener('keydown',e=>{ if((e.key==='l'||e.key==='L')&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&tab==='plan') d.classList.toggle('open'); });
+    const P=$('lyrPanel');
+    P.addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'); if(!b) return; const a=b.dataset.a, k=b.dataset.k;
+      if(a==='eye'){ layers[k]=!layers[k]; if(k==='zoning'){ zSel=new Set(); sel=[]; exitIso(); renderSel(); toast(layers.zoning?'조닝 모드 — 조닝만 보이고 구역만 선택됩니다':'계획설계 보기로 돌아옴'); } }
+      else if(a==='lock') locks[k]=!locks[k];
+      else if(a==='geye'||a==='glock'){ const rows=ORDER.rows[k]; if(a==='geye'){ const on=!rows.some(r=>layers[r]); rows.forEach(r=>layers[r]=on); } else { const lk_=rows.filter(r=>ROW[r].lock); const on=!lk_.every(r=>locks[r]); lk_.forEach(r=>locks[r]=on); } }
+      else if(a==='solo'){ Object.keys(ROW).forEach(r=>layers[r]=(r===k)); zSel=new Set(); }
+      else if(a==='all'){ Object.keys(ROW).forEach(r=>layers[r]=true); }
+      else if(a==='reset'){ ORDER={groups:LAYERS.map(x=>x[0]),rows:Object.fromEntries(LAYERS.map(x=>[x[0],x[2].map(r=>r[0])]))}; }
+      if(a==='lock'||a==='glock'){ sel=sel.filter(t=>{ const o=byId()[t.id]; const L=KIND2L[kindOf(o)]; return !(L&&locks[L]); }); renderSel(); }
+      saveL(); renderLayers(); drawPlan(); });
+    // 끌어서 순서 바꾸기: 줄은 같은 묶음 안에서, 묶음 제목은 묶음끼리
+    let drag_=null;
+    P.addEventListener('dragstart',e=>{ const r=e.target.closest('[data-drag]'); if(!r) return; drag_={t:r.dataset.drag,k:r.dataset.key,g:r.dataset.g}; r.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',r.dataset.key); }catch(_){} });
+    P.addEventListener('dragend',e=>{ P.querySelectorAll('.dragging,.dropA,.dropB').forEach(x=>x.classList.remove('dragging','dropA','dropB')); drag_=null; });
+    const target=e=>{ if(!drag_) return null; const r=e.target.closest('[data-drag]'); if(!r) return null; if(drag_.t==='row'&&(r.dataset.drag!=='row'||r.dataset.g!==drag_.g)) return null; if(drag_.t==='grp'&&r.dataset.drag!=='grp') return null; return r; };
+    P.addEventListener('dragover',e=>{ const r=target(e); P.querySelectorAll('.dropA,.dropB').forEach(x=>x.classList.remove('dropA','dropB')); if(!r) return; e.preventDefault(); const bx=r.getBoundingClientRect(); r.classList.add(e.clientY<bx.top+bx.height/2?'dropA':'dropB'); });
+    P.addEventListener('drop',e=>{ const r=target(e); if(!r) return; e.preventDefault(); const bx=r.getBoundingClientRect(), before=e.clientY<bx.top+bx.height/2;
+      const arr=drag_.t==='row'?ORDER.rows[drag_.g]:ORDER.groups, from=arr.indexOf(drag_.k); if(from<0) return; arr.splice(from,1); let to=arr.indexOf(r.dataset.key); if(to<0) to=arr.length; else if(!before) to++; arr.splice(to,0,drag_.k);
+      saveL(); renderLayers(); drawPlan(); }); }
+  renderLayers=function(){ ensureDrop(); const eye=on=>on?'👁':'<span style="opacity:.35">👁</span>', lk=on=>on?'🔒':'<span style="opacity:.3">🔓</span>';
+    const C=Object.fromEntries(LAYERS.map(x=>[x[0],x[1]]));
+    $('lyrPanel').innerHTML='<div class="lyrhead"><b>레이어</b><span>위에 있을수록 앞에 그림 · ⠿ 끌어서 순서 (순서는 끌 때만 바뀜) · 👁 보기 · 🔒 잠금</span></div>'+ORDER.groups.map(gn=>{ const rows=ORDER.rows[gn];
+      const anyOn=rows.some(r=>layers[r]), lockable=rows.filter(r=>ROW[r].lock), allLock=lockable.length&&lockable.every(r=>locks[r]);
+      const zHide=layers.zoning&&gn==='계획설계';
+      return `<div class="lyrg${zHide?' zhide':''}" draggable="true" data-drag="grp" data-key="${gn}" ${zHide?'title="조닝을 켜면 계획설계는 숨겨집니다"':''}><span class="grip" title="끌어서 묶음 순서 바꾸기">⠿</span><button class="ic" data-a="geye" data-k="${gn}" title="묶음 전체 켜기/끄기">${eye(anyOn)}</button>${lockable.length?`<button class="ic" data-a="glock" data-k="${gn}" title="묶음 전체 잠금">${lk(allLock)}</button>`:'<span class="ic"></span>'}<i style="background:${C[gn]}"></i><b>${gn}${zHide?' <small>(조닝 켜짐 — 숨김)</small>':''}</b>${gn==='조닝'?'<a href="상봉동_116-49_조닝편집기.html" target="_blank" title="조닝 편집기에서 고치기">편집 ↗</a>':'<span></span>'}</div>`
+        +rows.map(k=>{ const R_=ROW[k]; return `<div class="lyrr${layers[k]?'':' off'}${locks[k]?' lk':''}" draggable="true" data-drag="row" data-key="${k}" data-g="${gn}"><span class="grip" title="끌어서 순서 바꾸기">⠿</span><button class="ic" data-a="eye" data-k="${k}" title="보기 켜기/끄기">${eye(layers[k])}</button>${R_.lock?`<button class="ic" data-a="lock" data-k="${k}" title="잠금 (선택 막기)">${lk(locks[k])}</button>`:'<span class="ic" title="선택할 객체가 없는 레이어"></span>'}<i style="background:${R_.col}"></i><span class="nm">${R_.n}</span><button class="solo" data-a="solo" data-k="${k}" title="이 레이어만 보기">만</button></div>`; }).join(''); }).join('')
+      +'<div class="lyrfoot"><span><button class="btn sm" data-a="all">모두 보기</button> <button class="btn sm" data-a="reset">순서 처음대로</button></span><span>L</span></div>';
+    const all=Object.keys(ROW); $('lyrSum').textContent=`${all.filter(r=>layers[r]).length}/${all.length}`+(Object.values(locks).some(Boolean)?' · 🔒':''); };
+  // ---- 클릭 = 세대(유닛) 전체 선택 / 더블클릭 = 그 세대만 (나머지 반투명, 그 세대의 벽·문·창·가구를 바로 선택)
+  let ISO=null;   // {fid, unit, rooms:Set, ids:Set}
+  const unitOfRoom=(f,r)=>r&&r.unit?f.units.find(u=>u.name===r.unit):null;
+  // 같은 조닝 구역(세대·코어·복도·근생·주차 열…)에서 나온 실 + 그 실의 계단·승강기 = 한 덩어리
+  const zoneRooms=(f,zid)=>f.rooms.filter(r=>r.zone===zid).map(r=>r.id);
+  function groupIds(f,zid){ const rs=zoneRooms(f,zid), set=new Set(rs); return [...rs,...[...(f.stairs||[]),...(f.elevators||[])].filter(q=>set.has(q.room)).map(q=>q.id)]; }
+  function isoIds(f,roomIds){ const ids=new Set(roomIds); const ws=f.walls.filter(w=>(w.rooms||[]).some(x=>roomIds.includes(x))); ws.forEach(w=>ids.add(w.id)); const wset=new Set(ws.map(w=>w.id));
+    f.openings.forEach(o=>{ if(wset.has(o.wall)) ids.add(o.id); }); (f.fixtures||[]).forEach(x=>{ if(roomIds.includes(x.room)) ids.add(x.id); }); return ids; }
+  // ================= 입력 계층 (2D·3D 공통) =================
+  //  worldPt(e): 마우스 → 현재 층 바닥 평면의 조닝 좌표 [u, v]  (2D = SVG 좌표, 3D = 카메라 광선과 바닥 평면의 교점)
+  //  pick3D(e):  3D에서 광선에 닿는 객체(가까운 순) → 편집·선택 판정은 2D와 같은 함수를 씀
+  const is3D=()=>tab==='3d'&&typeof R!=='undefined'&&R&&R.cam;
+  let _ray=null; function ray3D(e){ if(!_ray) _ray=new THREE.Raycaster(); const r=R.renderer.domElement.getBoundingClientRect(); _ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},R.cam); return _ray; }
+  function worldPt(e){ if(!is3D()) return toM(e); const rc=ray3D(e), y=(F().elev||0)+0.03; const o=rc.ray.origin, d=rc.ray.direction; if(Math.abs(d.y)<1e-6) return [o.x,-o.z]; const t=(y-o.y)/d.y; return [o.x+d.x*t, -(o.z+d.z*t)]; }
+  function pick3D(e){ if(!is3D()) return []; const hits=ray3D(e).intersectObjects(R.pick,false), out=[], seen=new Set();
+    hits.forEach(h=>{ const u=h.object.userData||{}; if(!u.id||u.fid!==F().id||seen.has(u.id)) return; seen.add(u.id); const o=byId()[u.id], k=kindOf(o); if(k) out.push({id:u.id,k,o,dist:h.distance}); }); return out; }
+  // 어떤 객체를 잡을지: 커서 밑 후보들 중 '실제 모양'까지 가장 가까운 것 (클릭 박스가 겹쳐도 엉뚱한 것이 잡히지 않게)
+  const segDist=(p,a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L2=dx*dx+dy*dy; let t=L2?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(p[0]-(a[0]+t*dx),p[1]-(a[1]+t*dy)); };
+  const rectDist=(p,x,y,w,h)=>{ const dx=Math.max(x-p[0],0,p[0]-(x+w)), dy=Math.max(y-p[1],0,p[1]-(y+h)); return Math.hypot(dx,dy); };
+  function geomDist(o,k,m){ const idx=byId();
+    if(k==='wall') return Math.max(0,segDist(m,o.a,o.b)-o.t/2);
+    if(k==='door'||k==='window'){ const w=idx[o.wall]; if(!w) return 9; const L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]), ux=(w.b[0]-w.a[0])/L, uy=(w.b[1]-w.a[1])/L;
+      const a=[w.a[0]+ux*(o.at-o.w/2),w.a[1]+uy*(o.at-o.w/2)], b=[w.a[0]+ux*(o.at+o.w/2),w.a[1]+uy*(o.at+o.w/2)]; const d=Math.max(0,segDist(m,a,b)-w.t/2);
+      return k==='door'?d*0.6:d; }   // 문 열림 범위 안은 조금 더 문 쪽으로
+    if(o.w!=null&&o.h!=null&&o.x!=null) return rectDist(m,o.x,o.y,o.w,o.h);
+    return 9; }
+  const PRI={door:0,window:0,fixture:1,stair:1,elevator:1,stall:1.5,ramp:2,wall:2,room:3};
+  const nearestMode=()=>ISO||filter!=='all';
+  hitTarget=function(e){ if(is3D()){ const list=pick3D(e).filter(c=>pickKindOk(c.k)&&PRI[c.k]!=null&&(!ISO||(ISO.ids.has(c.id)))&&(ISO||c.k!=='room'||!nearestMode())); if(!list.length) return null;
+      // 광선에 가까이(1.0m 안) 겹쳐 닿은 것들 중에서는 문·창 > 가구 > 벽 > 실 순서 (벽 앞 가구를 잡기 쉽게)
+      const near=list.filter(c=>c.dist<=list[0].dist+1.0); near.sort((a,b)=>(PRI[a.k]-PRI[b.k])||(a.dist-b.dist)); const top=near[0]; return {id:top.id,k:top.k}; }
+    const els=document.elementsFromPoint(e.clientX,e.clientY);
+    if(!nearestMode()){   // 평소(전체): 실 → 덩어리 선택
+      const order={room:0,ramp:0.5,stall:0.5,stair:1,elevator:1,door:2,window:2,fixture:3,wall:4}; let best=null;
+      for(const n of els){ const h=n.closest&&n.closest('[data-id]'); if(!h||!svg.contains(h)) continue; const id=h.getAttribute('data-id'); const o=byId()[id]; const k=kindOf(o); if(!k||!pickKindOk(k)||order[k]==null) continue; if(!best||order[k]<order[best.k]) best={id,k}; }
+      return best; }
+    const m=worldPt(e), seen=new Set(); let best=null;
+    for(const n of els){ const h=n.closest&&n.closest('[data-id]'); if(!h||!svg.contains(h)) continue; const id=h.getAttribute('data-id'); if(seen.has(id)) continue; seen.add(id);
+      const o=byId()[id]; const k=kindOf(o); if(!k||!pickKindOk(k)||PRI[k]==null) continue; if(ISO&&!ISO.ids.has(id)) continue; if(!ISO&&k==='room') continue;
+      const d=k==='room'?0.25:geomDist(o,k,m); if(!best||d<best.d-0.04||(Math.abs(d-best.d)<=0.04&&PRI[k]<PRI[best.k])) best={id,k,d}; }
+    return best; };
+  // 마우스를 올리면: 지금 클릭하면 잡힐 그 객체 하나만 윤곽 표시 (박스가 겹쳐도 떨리지 않게)
+  let hovId=null;
+  function drawHover(id){ let g_=$('gHover'); const svg_=$('plan'); if(!g_){ g_=document.createElementNS(NS,'g'); g_.id='gHover'; g_.style.pointerEvents='none'; } svg_.insertBefore(g_,$('gSel')); g_.innerHTML=''; if(!id) return;
+    const o=byId()[id], k=kindOf(o); if(!o) return; const C='var(--askc, #f0507a)', st={fill:'rgba(240,80,122,.14)',stroke:C,'stroke-width':1.6,'stroke-dasharray':'4 3','vector-effect':'non-scaling-stroke'};
+    if(k==='wall'){ const p=wallPoly(o,F()); el('rect',Object.assign({x:p.x-0.04,y:p.y-0.04,width:p.w+0.08,height:p.h+0.08},st),g_); }
+    else if(k==='door'||k==='window'){ const w=byId()[o.wall]; if(!w) return; const q=wallPt(w,o.at), hz=Math.abs(w.a[1]-w.b[1])<1e-6, T_=w.t/2+0.08, h=o.w/2; el('rect',Object.assign(hz?{x:q[0]-h,y:-q[1]-T_,width:2*h,height:2*T_}:{x:q[0]-T_,y:-q[1]-h,width:2*T_,height:2*h},st),g_); }
+    else if(o.x!=null) el('rect',Object.assign({x:o.x,y:-(o.y+o.h),width:o.w,height:o.h},k==='room'?Object.assign({},st,{fill:'rgba(240,80,122,.06)'}):st),g_); }
+  svg.addEventListener('pointermove',e=>{ if(tab!=='plan'||layers.zoning||!nearestMode()||EDrag){ if(hovId){ hovId=null; drawHover(null); } return; } const h=hitTarget(e); const id=h?h.id:null; if(id!==hovId){ hovId=id; sched2(()=>drawHover(hovId)); } });
+  svg.addEventListener('pointerleave',()=>{ hovId=null; drawHover(null); });
+  let raf2=null; const sched2=fn=>{ if(raf2) cancelAnimationFrame(raf2); raf2=requestAnimationFrame(()=>{ raf2=null; fn(); }); };
+  // 실을 고르면 그 세대의 실 전체로 넓힘. 세대 전체가 골라져 있다가 일부가 빠지면(Shift+클릭) 세대 전체를 뺌
+  let fullUnits=new Set(), lastAdd=false;
+  $('ovl').addEventListener('click',()=>setTimeout(hitAreas,0));
+  const baseSel=renderSel; renderSel=function(){
+    if(ISO) sel=sel.filter(t=>t.fid===ISO.fid&&ISO.ids.has(t.id));
+    else if(doc&&tab!=='type'){ const out=[], seen=new Set(), nowFull=new Set();
+      const byF={}; sel.forEach(t=>{ (byF[t.fid]=byF[t.fid]||[]).push(t); });
+      Object.entries(byF).forEach(([fid,ts])=>{ const f=doc.floors[floorIdxOf(fid)]; if(!f){ out.push(...ts); return; } const idx=f._idx||{}; const have=new Set(ts.map(t=>t.id));
+        ts.forEach(t=>{ const o=idx[t.id]||objIn(fid,t.id); const k=kindOf(o); const zid=(k==='room'&&o.zone)||((k==='stair'||k==='elevator')&&o.room&&(idx[o.room]||{}).zone)||null;
+          if(!zid){ const key=fid+'|'+t.id; if(!seen.has(key)){ seen.add(key); out.push(t); } return; }
+          const uk=fid+'|Z'+zid; if(seen.has(uk)) return; seen.add(uk);
+          const ids=groupIds(f,zid); const all=ids.every(id=>have.has(id)); if(!all&&lastAdd&&fullUnits.has(uk)) return;   // Shift+클릭으로 빼기
+          nowFull.add(uk); ids.forEach(id=>out.push({fid,id})); }); });
+      sel=out; fullUnits=nowFull; }
+    baseSel(); pushTargets(); };
+  // 고른 것 → 아래 채팅(요청) 바에 대상으로 자동 입력 (이름 + ID), 요청 키 활성
+  function pushTargets(){ const D=window.requestDock; if(!D||!D.setTargets||!doc) return; const out=[], done=new Set();
+    sel.forEach(t=>{ const f=doc.floors[floorIdxOf(t.fid)]; if(!f) return; const idx=f._idx||{}; const o=idx[t.id]||objIn(t.fid,t.id); if(!o) return; const k=kindOf(o);
+      const zid=k==='room'?o.zone:((k==='stair'||k==='elevator')&&idx[o.room]?idx[o.room].zone:null);
+      if(zid&&!ISO){ const key=t.fid+'|'+zid; if(done.has(key)) return; done.add(key); const rs=f.rooms.filter(r=>r.zone===zid); const nm=rs[0]&&rs[0].unit?rs[0].unit+'호':(rs[0]&&(rs[0].zname||rs[0].name))||zid;
+        out.push({label:`${t.fid} ${nm} (${rs.length}실) · ${zid}`,floor:t.fid,id:rs[0]?rs[0].id:t.id,zone:zid,view:'plan'}); return; }
+      let nm; try{ nm=label(t.fid,o); }catch(e){ nm=o.name||o.type||k; }
+      nm=String(nm).replace(new RegExp('^'+t.fid+'\\s*·?\\s*'),''); out.push({label:`${t.fid} ${nm} · ${t.id}`,floor:t.fid,id:t.id,view:tab==='3d'?'3d':'plan'}); });
+    D.setTargets(out,false); }
+  openComposer=function(){ const D=window.requestDock; if(D&&D.focus) D.focus(); };
+  function roomAt(e){ for(const n of document.elementsFromPoint(e.clientX,e.clientY)){ const h=n.closest&&n.closest('[data-id]'); if(!h||!svg.contains(h)) continue; const o=byId()[h.getAttribute('data-id')]; if(kindOf(o)==='room') return o; } return null; }
+  function typeOfUnit(f,u,r){ const ts=doc.types||[]; if(u) return ts.find(t=>t.key===u.type)||null; return ts.find(t=>(t.instances||[]).some(i=>i.floor===f.id&&i.zone===r.zone))||null; }
+  function enterIso(r){ const f=F(); const u=unitOfRoom(f,r); const rooms=r.zone?zoneRooms(f,r.zone):(u?u.rooms.slice():[r.id]);
+    ISO={fid:f.id,unit:u?u.name:null,room:r.id,zone:r.zone,rooms:new Set(rooms),ids:isoIds(f,rooms)}; ED=null; sel=[]; fullUnits=new Set(); closeComposer(); renderSel(); isoCard(); }
+  function exitIso(){ if(!ISO) return; if(ED&&ED.dirty&&!confirm('적용하지 않은 편집이 있습니다. 버리고 나갈까요?')) return; ISO=null; ED=null; const c=$('isoCard'); if(c) c.remove(); sel=[]; renderSel(); }
+  // #iso=<타입 키> → 그 타입 첫 세대를 더블클릭한 것처럼 세대 편집으로 바로 엶 (공동주택 01 단위세대)
+  window.openIsoType=function(key){ const T=(doc&&doc.types||[]).find(t=>t.key===key); const I=T&&T.instances&&T.instances[0]; if(!I) return false; const fi=floorIdxOf(I.floor); if(fi<0) return false;
+    if(ISO){ exitIso(); if(ISO) return false; } cur=fi; if(tab!=='plan') setTab('plan'); if(layers.zoning){ layers.zoning=false; renderLayers(); } const f=doc.floors[fi]; const rs=f.rooms.filter(x=>x.zone===I.zone); if(!rs.length) return false;
+    const x0=Math.min(...rs.map(r=>r.x)), x1=Math.max(...rs.map(r=>r.x+r.w)), y0=Math.min(...rs.map(r=>r.y)), y1=Math.max(...rs.map(r=>r.y+r.h)), pad=2.5, B=box(), ar=B.w/B.h;
+    let w=x1-x0+2*pad, h=y1-y0+2*pad+3; if(w/h<ar) w=h*ar; else h=w/ar; vb={x:(x0+x1)/2-w/2, y:-(y0+y1)/2-h/2-1, w, h}; renderAll(); applyVB(); enterIso(rs[0]);
+    toast('세대 편집 — 벽(실 경계)을 끌면 실 길이, 문·창·가구를 끌면 위치가 바뀝니다 · 다른 세대 더블클릭=전환 · 위 카드 [적용]'); return true; };
+  window.addEventListener('hashchange',()=>{ const m=location.hash.match(/^#iso=(.+)/); if(m&&doc) window.openIsoType(decodeURIComponent(m[1])); });
+  // 더블클릭은 직접 판별 (첫 클릭에 도면을 다시 그려 브라우저 dblclick 이 안 옴)
+  let lastDown=null;
+  function onDouble(e){ if(layers.zoning) return; const r=roomAt(e); if(!r||(ISO&&!ISO.rooms.has(r.id))){ if(ISO) exitIso(); else if(r) enterIso(r); return; } if(!ISO) enterIso(r); }
+  svg.addEventListener('pointerdown',e=>{ lastAdd=e.shiftKey||e.metaKey||e.ctrlKey; if(e.button!==0||tab!=='plan') return;
+    const now=performance.now(); const dbl=lastDown&&now-lastDown.t<380&&Math.hypot(e.clientX-lastDown.x,e.clientY-lastDown.y)<8; lastDown=dbl?null:{t:now,x:e.clientX,y:e.clientY};
+    if(layers.zoning){ e.stopImmediatePropagation(); zonePick(e); return; }
+    if(dbl){ e.stopImmediatePropagation(); onDouble(e); } },true);
+  // ---- 조닝 모드: 조닝 레이어가 켜져 있으면 조닝만 보이고 조닝 구역만 선택 (구역 선택 = 그 구역에서 나온 실들 → 수정 요청 대상)
+  let zSel=new Set();
+  function zoneAt(e){ for(const n of document.elementsFromPoint(e.clientX,e.clientY)){ const z=n.closest&&n.closest('[data-zone]'); if(z&&svg.contains(z)) return z.getAttribute('data-zone'); } return null; }
+  // 조닝 편집: 고른 구역을 끌어 옮기기 · 가장자리/모서리를 끌어 크기 바꾸기 → 격자에 맞춤 → 저장(계획설계 자동 재생성) · Ctrl+Z 되돌리기
+  let zDrag=null; const zUndo=[];
+  const zf_=()=>Z&&Z.floors.find(x=>x.id===F().id), zoneById=id=>{ const zf=zf_(); return zf&&zf.zones.find(q=>q.id===id); };
+  const GRID=()=>+((Z&&Z.params&&Z.params.grid)||0.3), snap=v=>Math.round(v/GRID())*GRID();
+  function edgeAt(z,m){ const tol=7*px(); const L=Math.abs(m[0]-z.x)<tol, R=Math.abs(m[0]-(z.x+z.w))<tol, B=Math.abs(m[1]-z.y)<tol, T=Math.abs(m[1]-(z.y+z.h))<tol;
+    const inX=m[0]>z.x-tol&&m[0]<z.x+z.w+tol, inY=m[1]>z.y-tol&&m[1]<z.y+z.h+tol; if(!inX||!inY) return null;
+    const e=(T?'n':B?'s':'')+(R?'e':L?'w':''); return e||((m[0]>z.x&&m[0]<z.x+z.w&&m[1]>z.y&&m[1]<z.y+z.h)?'move':null); }
+  const CUR={move:'move',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',ne:'nesw-resize',sw:'nesw-resize',nw:'nwse-resize',se:'nwse-resize'};
+  svg.addEventListener('pointermove',e=>{ if(ISO&&!layers.zoning&&!EDrag&&tab==='plan'){ const h=edHit(e); svg.style.cursor=h&&h.kind!=='pick'?(h.kind==='room'?'move':h.kind==='door'||h.kind==='fix'?'grab':h.kind==='win'?(()=>{ const w=byId()[h.o.wall]; return Math.abs(w.a[1]-w.b[1])<1e-6?'ew-resize':'ns-resize'; })():(Math.abs(h.o.a[1]-h.o.b[1])<1e-6?'ns-resize':'ew-resize')):''; return; } if(!layers.zoning||tab!=='plan'||zDrag) return; const z=zSel.size===1?zoneById([...zSel][0]):null; svg.style.cursor=z?(CUR[edgeAt(z,worldPt(e))]||''):''; });
+  function zoneDragStart(e){ if(zSel.size!==1||e.shiftKey) return false; const z=zoneById([...zSel][0]); if(!z) return false; const m=worldPt(e), mode=edgeAt(z,m); if(!mode) return false;
+    zDrag={z,mode,m0:m,o:{x:z.x,y:z.y,w:z.w,h:z.h},moved:false}; svg.setPointerCapture&&svg.setPointerCapture(e.pointerId); return true; }
+  window.addEventListener('pointermove',e=>{ if(!zDrag) return; const m=worldPt(e), d=[m[0]-zDrag.m0[0],m[1]-zDrag.m0[1]], o=zDrag.o, z=zDrag.z, md=zDrag.mode, mn=GRID()*2;
+    if(Math.hypot(d[0],d[1])>0.05) zDrag.moved=true;
+    if(md==='move'){ z.x=+snap(o.x+d[0]).toFixed(3); z.y=+snap(o.y+d[1]).toFixed(3); }
+    else { let x0=o.x,x1=o.x+o.w,y0=o.y,y1=o.y+o.h;
+      if(md.includes('w')) x0=Math.min(snap(o.x+d[0]),x1-mn); if(md.includes('e')) x1=Math.max(snap(o.x+o.w+d[0]),x0+mn);
+      if(md.includes('s')) y0=Math.min(snap(o.y+d[1]),y1-mn); if(md.includes('n')) y1=Math.max(snap(o.y+o.h+d[1]),y0+mn);
+      z.x=+x0.toFixed(3); z.y=+y0.toFixed(3); z.w=+(x1-x0).toFixed(3); z.h=+(y1-y0).toFixed(3); }
+    sched(drawZones); $('coord').textContent=`${z.name} · ${fmt(z.w,2)}×${fmt(z.h,2)}m = ${fmt(z.w*z.h,1)}㎡ · (${fmt(z.x,2)}, ${fmt(z.y,2)})`; });
+  window.addEventListener('pointerup',async e=>{ if(!zDrag) return; const d_=zDrag; zDrag=null; const z=d_.z, o=d_.o;
+    if(!d_.moved||(z.x===o.x&&z.y===o.y&&z.w===o.w&&z.h===o.h)){ Object.assign(z,o); drawPlan(); return; }
+    zUndo.push({fid:F().id,id:z.id,o}); await saveZoning(`${z.name} ${d_.mode==='move'?'이동':'크기 변경'} → ${fmt(z.w,1)}×${fmt(z.h,1)}m`); });
+  async function saveZoning(msg){ try{ Z.updated=new Date().toISOString(); const r=await fetch('/api/zoning',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Z)}); const j=await r.json(); if(!r.ok||!j.ok) throw new Error(j.error||r.status);
+      toast(`조닝 저장 (${j.saved}) — ${msg} · 계획설계 다시 만드는 중…`); }catch(err){ toast('조닝 저장 실패: '+err.message+' (서버 확인)'); } }
+  document.addEventListener('keydown',async e=>{ if(!(e.key==='z'||e.key==='Z')||!(e.metaKey||e.ctrlKey)||!layers.zoning||tab!=='plan') return; if(['INPUT','TEXTAREA'].includes(e.target.tagName)) return; e.preventDefault();
+    const u=zUndo.pop(); if(!u){ toast('되돌릴 조닝 편집이 없습니다'); return; } const zf=Z.floors.find(x=>x.id===u.fid); if(!zf) return;
+    if(u.del){ u.del.slice().sort((a,b)=>a.i-b.i).forEach(d=>zf.zones.splice(Math.min(d.i,zf.zones.length),0,d.z)); drawPlan(); await saveZoning(`구역 ${u.del.map(d=>d.z.name).join(', ')} 되살림`); return; }
+    const z=zf.zones.find(q=>q.id===u.id); if(!z) return; Object.assign(z,u.o); drawPlan(); await saveZoning(`${z.name} 되돌림`); });
+  function zDelete(){ if(!zSel.size) { toast('지울 조닝 구역을 먼저 고르세요'); return true; } const zf=zf_(); if(!zf) return false; const gone=zf.zones.filter(z=>zSel.has(z.id)); if(!gone.length) return false;
+    if(gone.length>1&&!confirm(`조닝 구역 ${gone.length}개를 지울까요?`)) return true;
+    zUndo.push({fid:F().id,del:gone.map(z=>({z:JSON.parse(JSON.stringify(z)),i:zf.zones.indexOf(z)}))}); zf.zones=zf.zones.filter(z=>!zSel.has(z.id)); zSel=new Set(); sel=[]; renderSel(); drawZones();
+    saveZoning(`구역 ${gone.map(z=>z.name).join(', ')} 지움 (Ctrl+Z 되돌리기)`); return true; }
+  function zonePick(e){ if(zoneDragStart(e)) return; const zid=zoneAt(e), add=e.shiftKey||e.metaKey||e.ctrlKey;
+    if(!zid){ if(!add){ zSel=new Set(); sel=[]; renderSel(); } return; }
+    if(add){ zSel.has(zid)?zSel.delete(zid):zSel.add(zid); } else zSel=new Set([zid]);
+    const f=F(); sel=f.rooms.filter(r=>zSel.has(r.zone)).map(r=>({fid:f.id,id:r.id})); lastAdd=false; fullUnits=new Set(); renderSel();
+    const zf=Z&&Z.floors.find(x=>x.id===f.id), z=zf&&zf.zones.find(q=>q.id===zid);
+    if(z&&zSel.size===1) toast(`${z.name} · ${fmt(z.w,1)}×${fmt(z.h,1)}m = ${fmt(z.w*z.h,1)}㎡ — 끌어서 이동 · 가장자리로 크기 · Ctrl+Z 되돌리기`); }
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ISO&&!$('composer').classList.contains('on')&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){ if(sel.length){ return; } exitIso(); } },true);
+  const baseSelFloor=selectFloor; selectFloor=function(i){ exitIso(); baseSelFloor(i); };
+  function isoCard(){ const f=F(); const u=ISO.unit?f.units.find(x=>x.name===ISO.unit):null; const r0=byId()[ISO.room]; if(!r0) return exitIso();
+    const T=typeOfUnit(f,u,r0), n=T?(T.instances||[]).length:0, fl=T?[...new Set(T.instances.map(i=>i.floor))]:[];
+    const rooms=[...ISO.rooms].map(id=>byId()[id]).filter(Boolean);
+    const cnt={walls:f.walls.filter(w=>ISO.ids.has(w.id)).length,doors:f.openings.filter(o=>ISO.ids.has(o.id)&&o.kind==='door').length,wins:f.openings.filter(o=>ISO.ids.has(o.id)&&o.kind==='window').length,fx:(f.fixtures||[]).filter(x=>ISO.ids.has(x.id)).length};
+    let c=$('isoCard'); if(!c){ c=document.createElement('div'); c.id='isoCard'; c.className='isocard'; $('center').appendChild(c); }
+    const title=u?`${esc(u.name)}호`:esc(r0.zname||r0.name), area=u?u.area:rooms.reduce((a,q)=>a+q.w*q.h,0), unitWord=T&&T.cat==='unit'?'세대':'곳';
+    c.innerHTML=`<div class="ih"><b>${title}</b><span class="ar">${u?esc(u.unitType||'')+' · ':''}${fmt(area,1)}㎡ · ${esc(f.id)}</span><button class="btn sm" id="isoX" title="나가기 (Esc 또는 바깥 더블클릭)">✕ 나가기</button></div>
+      <div class="r"><span>타입</span><span>${T?`<b>${esc(T.code||T.key)}</b> <small>${esc(T.group||T.cat||'')}${T.W?` · ${fmt(T.W,2)}×${fmt(T.D,2)}m`:''}</small>`:'—'}</span>
+      <span>공유</span><span>${T?`<b class="sh">${n}${unitWord}</b>가 이 타입을 씀 <small>(${fl.length}개 층${fl.length?': '+esc(fl[0])+(fl.length>1?' ~ '+esc(fl[fl.length-1]):''):''})</small>`:'—'}</span>
+      <span>실</span><span>${rooms.map(r=>`${esc(r.name)} <small>${fmt(r.w*r.h,1)}</small>`).join(' · ')}</span>
+      <span>객체</span><span>벽 ${cnt.walls} · 문 ${cnt.doors} · 창 ${cnt.wins} · 가구 ${cnt.fx}</span></div>
+      <div class="note"><b>✋ 바로 고치기</b> — 실 사이 <b>벽</b>을 끌면 경계가 움직이고, <b>문</b>을 끌면 같은 실의 다른 벽·위치로, <b>창</b>을 끌면 너비가, <b>가구</b>를 끌면 위치가 바뀝니다. <b>실</b>은 클릭해 고른 뒤(또는 Alt+끌기) 끌면 실제로 이동하고, 옆 실이 함께 줄고 늘어납니다. 골라서 <b>Backspace</b>로 지우기 (벽은 두 실 합치기). 클릭하면 선택(요청용). ${T&&n>1?`적용하면 같은 타입 <b>${n}${unitWord}</b>에 함께 반영됩니다.`:''}</div>
+      <div class="edbar" id="edBar"></div>
+      <div class="act"><button class="btn sm" id="isoAsk">💬 채팅바에서 요청</button><button class="btn sm" id="isoAll">벽·문·창·가구 모두 선택</button><span id="isoN" style="color:var(--muted);font-size:11.5px"></span></div>`;
+    $('isoX').onclick=exitIso; renderEdBar(); $('isoAsk').onclick=()=>{ if(!sel.length){ sel=[...ISO.rooms].map(id=>({fid:F().id,id})); } pushTargets(); openComposer(); };
+    $('isoAll').onclick=()=>{ sel=[...ISO.ids].filter(id=>!ISO.rooms.has(id)).map(id=>({fid:f.id,id})); renderSel(); }; }
+  // 선택한 덩어리를 면적만큼 색칠 (실 합집합 + 덩어리 외곽 점선)
+  function selTint(){ const svg_=$('plan'); let g_=$('gSelFill'); if(!g_){ g_=document.createElementNS(NS,'g'); g_.id='gSelFill'; } svg_.insertBefore(g_,$('gSel')); g_.innerHTML='';
+    if(!doc||tab!=='plan'||layers.zoning) return; const f=F(), idx=byId(); const C='var(--askc, #f0507a)';
+    const rooms=sel.filter(t=>t.fid===f.id).map(t=>idx[t.id]).filter(o=>o&&kindOf(o)==='room'); if(!rooms.length) return;
+    rooms.forEach(r=>el('rect',{x:r.x,y:-(r.y+r.h),width:r.w,height:r.h,fill:C,'fill-opacity':.32,stroke:'none','pointer-events':'none'},g_));
+    const byZ={}; rooms.forEach(r=>{ const gk=ISO?r.id:(r.zone||r.id); (byZ[gk]=byZ[gk]||[]).push(r); });
+    const s=px(); Object.values(byZ).forEach(rs=>{ const x0=Math.min(...rs.map(r=>r.x)), x1=Math.max(...rs.map(r=>r.x+r.w)), y0=Math.min(...rs.map(r=>r.y)), y1=Math.max(...rs.map(r=>r.y+r.h));
+      el('rect',{x:x0,y:-y1,width:x1-x0,height:y1-y0,fill:'none',stroke:C,'stroke-width':2.5,'vector-effect':'non-scaling-stroke','pointer-events':'none'},g_);
+      const a=rs.reduce((t,r)=>t+r.w*r.h,0), nm=ISO?rs.map(r=>r.name).join('·'):(rs[0].unit?rs[0].unit+'호':(rs[0].zname||rs[0].name));
+      if((x1-x0)/s>60){ const t=el('text',{x:x0+3*s,y:-y1-4*s,'font-size':11*s,'font-weight':800,fill:C,stroke:'var(--panel)','stroke-width':3*s,'paint-order':'stroke','pointer-events':'none'},g_); t.textContent=`${nm} · ${fmt(a,1)}㎡`; } }); }
+  // ================= 2D에서 바로 고치기 (세대·코어 등 타입 단위: 벽 끌기 · 문 끌기 → 타입 편집으로 저장) =================
+  let ED=null;      // {T, I, rooms(type 좌표), doors, hist:[], dirty, n}
+  let EDrag=null;   // {kind:'wall'|'door', ...}
+  const r3_=v=>Math.round(v*1000)/1000, s10=v=>Math.round(v*10)/10;
+  function instOf(){ const f=F(); const r=byId()[ISO.room]; const T=typeOfUnit(f,unitOfRoom(f,r),r); if(!T) return null; const I=(T.instances||[]).find(i=>i.floor===f.id&&i.zone===r.zone); return I?{T,I}:null; }
+  const P_=(I,x,y)=>{ let tt,d; if(I.back==='S'){tt=x-I.x0;d=I.y1-y;} else if(I.back==='N'){tt=x-I.x0;d=y-I.y0;} else if(I.back==='W'){tt=y-I.y0;d=I.x1-x;} else {tt=y-I.y0;d=x-I.x0;} return [I.mirror?I.W-tt:tt,d]; };
+  const Q_=(I,t,d)=>{ const tt=I.mirror?I.W-t:t; if(I.back==='S') return [I.x0+tt,I.y1-d]; if(I.back==='N') return [I.x0+tt,I.y0+d]; if(I.back==='W') return [I.x1-d,I.y0+tt]; return [I.x0+d,I.y0+tt]; };
+  function edStart(){ if(ED) return ED; const ti=instOf(); if(!ti){ toast('이 덩어리는 타입 정보가 없어 바로 고칠 수 없습니다'); return null; }
+    ED={T:ti.T,I:ti.I,rooms:JSON.parse(JSON.stringify(ti.T.rooms)),doors:JSON.parse(JSON.stringify(ti.T.doors||{})),windows:JSON.parse(JSON.stringify(ti.T.windows||{})),fixtures:JSON.parse(JSON.stringify(ti.T.fixtures||{})),hist:[],dirty:false,n:0,moved:{}}; return ED; }
+  function edValid(rs,T,orig){ const E=1e-3; for(let i=0;i<rs.length;i++){ const r=rs[i], o=(orig||[])[i]; const changed=!o||Math.abs(o.t0-r.t0)>E||Math.abs(o.t1-r.t1)>E||Math.abs(o.d0-r.d0)>E||Math.abs(o.d1-r.d1)>E;
+      if(changed&&(r.t1-r.t0<0.1-E||r.d1-r.d0<0.1-E)) return `${r.name}이(가) 없어집니다 (0.1m 미만)`; if(r.t0<-E||r.d0<-E||r.t1>T.W+E||r.d1>T.D+E) return '세대 밖으로 나갑니다'; }
+    for(let i=0;i<rs.length;i++) for(let j=i+1;j<rs.length;j++){ const a=rs[i],b=rs[j]; if(Math.min(a.t1,b.t1)-Math.max(a.t0,b.t0)>E&&Math.min(a.d1,b.d1)-Math.max(a.d0,b.d0)>E) return `${a.name}·${b.name} 겹침`; }
+    const A=rs.reduce((t,r)=>t+(r.t1-r.t0)*(r.d1-r.d0),0); if(Math.abs(A-T.W*T.D)>0.02) return '빈 공간이 생깁니다'; return null; }
+  // 경계선 c (축 ax='t'|'d')를 newc 로: 그 선을 공유하며 서로 이어진 실들의 변을 함께 옮김
+  function moveEdge(rooms,ax,c,lo,hi,newc){ const E=1e-3, a0=ax==='t'?'t0':'d0', a1=ax==='t'?'t1':'d1', o0=ax==='t'?'d0':'t0', o1=ax==='t'?'d1':'t1';
+    let L=lo,H=hi, grow=true; const hit=new Set(); while(grow){ grow=false; rooms.forEach((r,i)=>{ if(hit.has(i)) return; const on=Math.abs(r[a0]-c)<E||Math.abs(r[a1]-c)<E; if(on&&r[o0]<H-E&&r[o1]>L+E){ hit.add(i); if(r[o0]<L){L=r[o0];grow=true;} if(r[o1]>H){H=r[o1];grow=true;} } }); }
+    const out=JSON.parse(JSON.stringify(rooms)); hit.forEach(i=>{ const r=out[i]; if(Math.abs(r[a0]-c)<E) r[a0]=r3_(newc); if(Math.abs(r[a1]-c)<E) r[a1]=r3_(newc); }); return out; }
+  function winEditable(o){ return o&&o.kind==='window'&&ISO&&((o.room&&ISO.rooms.has(o.room))||false); }
+  // 실 이동: 한 축으로 delta 만큼 옮김 — 가는 쪽 이웃 실은 줄고, 떠나는 쪽 이웃 실은 늘어남 (모두 직사각형 유지)
+  function moveRoom(rooms,i,ax,delta){ const E=1e-3, R=rooms[i]; if(Math.abs(delta)<E) return {rooms,err:null};
+    const a0=ax==='t'?'t0':'d0', a1=ax==='t'?'t1':'d1', o0=ax==='t'?'d0':'t0', o1=ax==='t'?'d1':'t1', sp=[R[o0],R[o1]], pos=delta>0;
+    const lead=pos?R[a1]:R[a0], trail=pos?R[a0]:R[a1];
+    const near=(c,useA0)=>rooms.map((q,j)=>({q,j})).filter(({q,j})=>j!==i&&Math.abs((useA0?q[a0]:q[a1])-c)<E&&q[o0]<sp[1]-E&&q[o1]>sp[0]+E);
+    const L=near(lead,pos), T=near(trail,!pos);
+    const within=list=>list.every(({q})=>q[o0]>=sp[0]-E&&q[o1]<=sp[1]+E), cover=list=>Math.abs(list.reduce((a,{q})=>a+(q[o1]-q[o0]),0)-(sp[1]-sp[0]))<0.01;
+    if(!L.length) return {err:'그쪽은 세대 경계라 더 못 갑니다'};
+    if(!T.length) return {err:'떠난 자리를 채울 실이 없습니다 (세대 경계)'};
+    const wideL=L.find(({q})=>!(q[o0]>=sp[0]-E&&q[o1]<=sp[1]+E)), wideT=T.find(({q})=>!(q[o0]>=sp[0]-E&&q[o1]<=sp[1]+E));
+    if(wideL||wideT) return {err:`${(wideL||wideT).q.name}이(가) 이 실보다 넓어 같이 못 움직입니다 — 벽을 끌어 맞춘 뒤 옮기세요`};
+    if(!cover(L)||!cover(T)) return {err:'이웃 실이 이 실 옆을 다 채우지 않아 이동 불가'};
+    const out=JSON.parse(JSON.stringify(rooms)), r3v=v=>Math.round(v*1000)/1000;
+    out[i][a0]=r3v(out[i][a0]+delta); out[i][a1]=r3v(out[i][a1]+delta);
+    L.forEach(({j})=>{ if(pos) out[j][a0]=r3v(out[j][a0]+delta); else out[j][a1]=r3v(out[j][a1]+delta); });
+    T.forEach(({j})=>{ if(pos) out[j][a1]=r3v(out[j][a1]+delta); else out[j][a0]=r3v(out[j][a0]+delta); });
+    return {rooms:out,err:null}; }
+  // 실 자유 이동 (가로·세로 동시): 옮긴 자리와 겹치는 실은 잘라내고, 비운 자리는 옆 실이 채움 (직사각형 조각 단위)
+  const RE=1e-3, area_=r=>(r.t1-r.t0)*(r.d1-r.d0);
+  function rsub(A,B){ const ov=!(B.t0>=A.t1-RE||B.t1<=A.t0+RE||B.d0>=A.d1-RE||B.d1<=A.d0+RE); if(!ov) return [A]; const out=[];
+    if(B.t0>A.t0+RE) out.push({t0:A.t0,t1:B.t0,d0:A.d0,d1:A.d1}); if(B.t1<A.t1-RE) out.push({t0:B.t1,t1:A.t1,d0:A.d0,d1:A.d1});
+    const m0=Math.max(A.t0,B.t0), m1=Math.min(A.t1,B.t1); if(B.d0>A.d0+RE) out.push({t0:m0,t1:m1,d0:A.d0,d1:B.d0}); if(B.d1<A.d1-RE) out.push({t0:m0,t1:m1,d0:B.d1,d1:A.d1}); return out; }
+  const unionRect=(a,b)=>{ const u={t0:Math.min(a.t0,b.t0),t1:Math.max(a.t1,b.t1),d0:Math.min(a.d0,b.d0),d1:Math.max(a.d1,b.d1)}; return Math.abs(area_(u)-area_(a)-area_(b))<0.002?u:null; };
+  const shared=(a,b)=>{ const vt=(Math.abs(a.t1-b.t0)<RE||Math.abs(b.t1-a.t0)<RE)?Math.max(0,Math.min(a.d1,b.d1)-Math.max(a.d0,b.d0)):0, vd=(Math.abs(a.d1-b.d0)<RE||Math.abs(b.d1-a.d0)<RE)?Math.max(0,Math.min(a.t1,b.t1)-Math.max(a.t0,b.t0)):0; return vt+vd; };
+  function moveRoomFree(rooms,i,dt,dd,T){ const R=rooms[i], r3v=v=>Math.round(v*1000)/1000;
+    const w=R.t1-R.t0, h=R.d1-R.d0; let t0=Math.min(Math.max(R.t0+dt,0),T.W-w), d0=Math.min(Math.max(R.d0+dd,0),T.D-h);
+    const Rn=Object.assign({},R,{t0:r3v(t0),t1:r3v(t0+w),d0:r3v(d0),d1:r3v(d0+h)}); if(Math.abs(Rn.t0-R.t0)<RE&&Math.abs(Rn.d0-R.d0)<RE) return rooms;
+    const props=q=>{ const o={name:q.name}; if(q.kind) o.kind=q.kind; return o; };
+    let out=[];
+    rooms.forEach((q,j)=>{ if(j===i) return; rsub(q,Rn).forEach((p,k)=>{ if(Math.min(p.t1-p.t0,p.d1-p.d0)<0.05) return; out.push(Object.assign(k===0?JSON.parse(JSON.stringify(q)):props(q),{t0:r3v(p.t0),t1:r3v(p.t1),d0:r3v(p.d0),d1:r3v(p.d1)})); }); });
+    // 비운 자리 → 옆 실이 채움 (합쳐서 직사각형이면 늘리고, 아니면 가장 길게 맞닿은 실의 조각으로)
+    rsub(R,Rn).forEach(p=>{ if(Math.min(p.t1-p.t0,p.d1-p.d0)<0.05) return; let best=null;
+      out.forEach((q,k)=>{ const u=unionRect(q,p); const sh=shared(q,p); if(u&&(!best||!best.u||sh>best.sh)) best={k,u,sh}; else if(!best&&sh>RE) best={k,u:null,sh}; else if(best&&!best.u&&!u&&sh>best.sh) best={k,u:null,sh}; });
+      if(best&&best.u) Object.assign(out[best.k],best.u); else if(best) out.push(Object.assign(props(out[best.k]),p)); else out.push(Object.assign({name:'빈 공간'},p)); });
+    // 같은 이름 조각끼리 합쳐서 직사각형이 되면 하나로
+    let merged=true; while(merged){ merged=false; for(let a=0;a<out.length&&!merged;a++) for(let b=a+1;b<out.length;b++){ if(out[a].name!==out[b].name) continue; const u=unionRect(out[a],out[b]); if(u){ Object.assign(out[a],u); out.splice(b,1); merged=true; break; } } }
+    out.push(Rn); return out; }
+  function wallEditable(w){ return w&&ISO&&(w.rooms||[]).every(x=>x&&ISO.rooms.has(x)); }
+  function doorEditable(o){ return o&&o.kind==='door'&&o.owner&&ISO&&ISO.rooms.has(o.owner)&&!/승강기/.test(o.type||''); }
+  function doorCands(o){ const f=F(), idx=byId(), own=o.owner, cw=idx[o.wall]; if(!cw) return [];
+    const other=w=>{ const x=w.rooms.find(r=>r!==own); return x?idx[x]:null; }, cat=q=>q==null?'ext':['corridor','lobby','parking','aisle','ramp'].includes(q.ztype)?'circ':(ISO.rooms.has(q.id)?'in':'out'); const want=cat(other(cw));
+    return f.walls.filter(w=>w.rooms.includes(own)&&!w.rooms.includes(null)&&w.len>=o.w+0.2&&cat(other(w))===want); }
+  function doorTargetAt(o,m){ let best=null; doorCands(o).forEach(w=>{ const L=w.len, ux=(w.b[0]-w.a[0])/L, uy=(w.b[1]-w.a[1])/L; const at=Math.min(Math.max(s10((m[0]-w.a[0])*ux+(m[1]-w.a[1])*uy),o.w/2+0.05),L-o.w/2-0.05);
+    const q=[w.a[0]+ux*at,w.a[1]+uy*at], dd=Math.hypot(q[0]-m[0],q[1]-m[1]); if(!best||dd<best.dd) best={w,at,q,dd}; }); return best; }
+  function roomUnder(e){ if(!ISO) return null; const m=worldPt(e); return [...ISO.rooms].map(id=>byId()[id]).find(r=>r&&m[0]>r.x&&m[0]<r.x+r.w&&m[1]>r.y&&m[1]<r.y+r.h)||null; }
+  function edHit(e){ const b=hitTarget(e); const ru=roomUnder(e);
+    // 실 끌기: Alt+끌기는 언제나 실 / 이미 고른 실 안에서 끌면 (가구 위여도) 실
+    if(ru&&!locks.fill&&(e.altKey||(sel.some(t=>t.id===ru.id)&&(!b||b.k==='fixture'||b.k==='room')))) return {kind:'room',o:ru,id:ru.id};
+    if(!b) return null; const id=b.id, o=byId()[id], k=b.k;
+    if(k==='door'&&doorEditable(o)&&layers.doors&&!locks.doors) return {kind:'door',o,id};
+    if(k==='window'&&winEditable(o)&&layers.windows&&!locks.windows) return {kind:'win',o,id};
+    if(k==='fixture'&&ISO&&ISO.ids.has(id)&&layers.fix&&!locks.fix) return {kind:'fix',o,id};
+    if(k==='wall'&&wallEditable(o)&&layers.walls&&!locks.walls) return {kind:'wall',o,id};
+    if(k==='room'&&ISO&&ISO.rooms.has(id)&&!locks.fill) return {kind:'room',o,id};
+    return {kind:'pick',o,id}; }   // 끌 수 없는 객체도 클릭 선택은 여기서
+  // ISO 모드: 벽·문 누르면 끌기 시작 (안 움직이면 클릭=선택)
+  svg.addEventListener('pointerdown',e=>{ if(!ISO||tab!=='plan'||e.button!==0||layers.zoning) return; const h=edHit(e); if(!h) return; e.stopImmediatePropagation();
+    EDrag=Object.assign(h,{m0:worldPt(e),moved:false,add:e.shiftKey||e.metaKey||e.ctrlKey}); svg.setPointerCapture&&svg.setPointerCapture(e.pointerId); },true);
+  window.addEventListener('pointermove',e=>{ if(!EDrag) return; const m=worldPt(e); if(Math.hypot(m[0]-EDrag.m0[0],m[1]-EDrag.m0[1])<0.08&&!EDrag.moved) return; if(EDrag.kind==='pick') return; EDrag.moved=true; if(!edStart()) { EDrag=null; return; } const I=ED.I;
+    if(EDrag.kind==='wall'){ const w=EDrag.o, pa=P_(I,...w.a), pb=P_(I,...w.b); const ax=Math.abs(pa[1]-pb[1])<1e-6?'d':'t'; const c=ax==='d'?pa[1]:pa[0]; const lo=ax==='d'?Math.min(pa[0],pb[0]):Math.min(pa[1],pb[1]), hi=ax==='d'?Math.max(pa[0],pb[0]):Math.max(pa[1],pb[1]);
+      // 이미 옮긴 경계면 현재 초안 기준 위치에서 시작
+      const pm=P_(I,...m), newc=s10(ax==='d'?pm[1]:pm[0]); const c0=(ED.moved[w.id]!=null)?ED.moved[w.id]:c;
+      const cand=moveEdge(ED.rooms,ax,c0,lo,hi,newc); const bad=edValid(cand,ED.T,ED.rooms); EDrag.preview={ax,c0,newc,cand,bad}; $('coord').textContent=bad?`✕ ${bad}`:`벽 이동 ${fmt(newc-c,2)}m`; }
+    else if(EDrag.kind==='room'){ const I=ED.I; if(EDrag.ri==null) EDrag.ri=roomTypeIdx(EDrag.o); const i=EDrag.ri; if(i<0){ EDrag.preview={err:'실을 찾지 못함'}; sched(drawIsoLayer); return; }
+      const p0=P_(I,...EDrag.m0), p1=P_(I,...m), dt=s10(p1[0]-p0[0]), dd=s10(p1[1]-p0[1]);
+      const cand=moveRoomFree(ED.rooms,i,dt,dd,ED.T); const ni=cand.length-1;
+      EDrag.preview={cand,bad:null,delta:Math.hypot(dt,dd),ni}; $('coord').textContent=`${ED.rooms[i].name} 이동 (${fmt(dt,1)}, ${fmt(dd,1)})m · 겹친 실은 잘리고 빈 자리는 옆 실이 채움`; }
+    else if(EDrag.kind==='fix'){ const o=EDrag.o, r=byId()[o.room]; const s05=v=>Math.round(v*20)/20; let nx=s05(o.x+m[0]-EDrag.m0[0]), ny=s05(o.y+m[1]-EDrag.m0[1]);
+      if(r){ nx=Math.min(Math.max(nx,r.x),r.x+r.w-o.w); ny=Math.min(Math.max(ny,r.y),r.y+r.h-o.h); } EDrag.preview={x:nx,y:ny}; $('coord').textContent=`${o.label||o.kind} 이동 ${fmt(nx-o.x,2)}, ${fmt(ny-o.y,2)}m`; }
+    else if(EDrag.kind==='door'){ const B=doorTargetAt(EDrag.o,m); EDrag.preview=B; $('coord').textContent=B?`문 → ${fmt(B.at,1)}m 지점`:'이 문은 여기로 옮길 수 없음'; }
+    else { const o=EDrag.o, w=byId()[o.wall], L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]), ux=(w.b[0]-w.a[0])/L, uy=(w.b[1]-w.a[1])/L; const along=(m[0]-w.a[0])*ux+(m[1]-w.a[1])*uy;
+      if(EDrag.a0==null) EDrag.a0=(EDrag.m0[0]-w.a[0])*ux+(EDrag.m0[1]-w.a[1])*uy;   // 잡은 곳 기준 (가운데를 잡아도 튀지 않게)
+      const nw=Math.max(0.4,Math.min(s10(o.w+2*(Math.abs(along-o.at)-Math.abs(EDrag.a0-o.at))),L-0.2)); EDrag.preview={w:nw,wall:w,at:o.at}; $('coord').textContent=`창 너비 ${fmt(nw,1)}m (원래 ${fmt(o.w,1)}m)`; }
+    sched(drawIsoLayer); });
+  window.addEventListener('pointerup',e=>{ if(!EDrag) return; const d=EDrag; EDrag=null; if(typeof R!=='undefined'&&R&&R.ctl) R.ctl.enabled=true;
+    if(!d.moved){ const t={fid:F().id,id:d.id}; if(d.add){ const i=sel.findIndex(x=>x.id===t.id); i>=0?sel.splice(i,1):sel.push(t); } else sel=[t]; renderSel(); return; }
+    const p=d.preview; if(!p){ drawPlan(); return; }
+    if(d.kind==='wall'){ if(p.bad){ toast('옮길 수 없음: '+p.bad); drawPlan(); return; } if(Math.abs(p.newc-p.c0)<1e-6){ drawPlan(); return; }
+      ED.hist.push({rooms:ED.rooms,doors:ED.doors,windows:ED.windows,fixtures:ED.fixtures,moved:Object.assign({},ED.moved)}); ED.rooms=p.cand; ED.moved[d.o.id]=p.newc; ED.dirty=true; ED.n++; toast(`벽을 옮겼습니다 — 위 카드의 “적용”을 누르면 ${ED.T.instances.length}곳에 반영`); }
+    else if(d.kind==='room'){ if(p.bad){ toast('옮길 수 없음: '+p.bad); drawPlan(); return; } if(!p.delta){ drawPlan(); return; }
+      ED.hist.push({rooms:ED.rooms,doors:ED.doors,windows:ED.windows,fixtures:ED.fixtures,moved:Object.assign({},ED.moved)}); ED.rooms=p.cand; ED.dirty=true; ED.n++;
+      toast(`${d.o.name}을(를) 옮겼습니다 — 겹친 실은 잘리고 빈 자리는 옆 실이 채웠습니다. “적용”을 누르면 반영 (Ctrl+Z 되돌리기)`); }
+    else if(d.kind==='fix'){ const o=d.o, r=byId()[o.room]; if(!r){ drawPlan(); return; } if(Math.abs(p.x-o.x)<1e-3&&Math.abs(p.y-o.y)<1e-3){ drawPlan(); return; }
+      const f=F(); const same=(f.fixtures||[]).filter(x=>x.room===o.room&&x.kind===o.kind); const key=`${r.name}|${o.kind}|${same.indexOf(o)}`;
+      const a=P_(ED.I,p.x,p.y), b2=P_(ED.I,p.x+o.w,p.y+o.h); const tr={t0:+Math.min(a[0],b2[0]).toFixed(3),t1:+Math.max(a[0],b2[0]).toFixed(3),d0:+Math.min(a[1],b2[1]).toFixed(3),d1:+Math.max(a[1],b2[1]).toFixed(3)};
+      ED.hist.push({rooms:ED.rooms,doors:ED.doors,windows:ED.windows,fixtures:ED.fixtures,moved:Object.assign({},ED.moved)}); ED.fixtures=Object.assign({},ED.fixtures,{[key]:tr}); ED.moved['fix:'+o.id]=[p.x,p.y]; ED.dirty=true; ED.n++; toast(`‘${o.label||o.kind}’을 옮겼습니다 — “적용”을 누르면 반영`); }
+    else if(d.kind==='win'){ const own=byId()[d.o.room]; if(!own){ drawPlan(); return; } if(Math.abs(p.w-d.o.w)<0.05){ drawPlan(); return; }
+      ED.hist.push({rooms:ED.rooms,doors:ED.doors,windows:ED.windows,fixtures:ED.fixtures,moved:Object.assign({},ED.moved)}); ED.windows=Object.assign({},ED.windows,{[own.name]:{w:p.w}}); ED.moved['win:'+d.o.id]=p.w; ED.dirty=true; ED.n++; toast(`‘${own.name}’ 창 너비 ${fmt(d.o.w,1)} → ${fmt(p.w,1)}m — “적용”을 누르면 반영`); }
+    else { const own=byId()[d.o.owner]; const name=own&&own.kind==='zone'&&!own.sub?'*':own&&own.name; if(!name){ toast('이 문은 옮길 수 없습니다'); drawPlan(); return; }
+      ED.hist.push({rooms:ED.rooms,doors:ED.doors,windows:ED.windows,fixtures:ED.fixtures,moved:Object.assign({},ED.moved)}); ED.doors=Object.assign({},ED.doors,{[name]:{pos:P_(ED.I,...p.q).map(r3_)}}); ED.moved['door:'+d.o.id]=p.q; ED.dirty=true; ED.n++; toast(`‘${name==='*'?'주 공간':name}’ 문을 옮겼습니다 — “적용”을 누르면 반영`); }
+    drawPlan(); renderEdBar(); });
+  document.addEventListener('keydown',e=>{ if(e.key!=='Backspace'&&e.key!=='Delete') return; if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||tab!=='plan') return;
+    if(layers.zoning){ if(zDelete()){ e.preventDefault(); e.stopImmediatePropagation(); } return; }
+    if(ISO){ e.preventDefault(); e.stopImmediatePropagation(); if(!sel.length){ toast('지울 벽·문·창·가구를 먼저 고르세요'); return; } isoDelete(); return; }
+    if(sel.length){ e.preventDefault(); toast('지우기는 세대 보기(더블클릭)에서 — 벽·문·창·가구를 골라 Backspace'); } },true);
+  document.addEventListener('keydown',e=>{ if(!ISO||!ED||!(e.key==='z'||e.key==='Z')||!(e.metaKey||e.ctrlKey)||layers.zoning) return; e.preventDefault(); e.stopImmediatePropagation(); const h=ED.hist.pop(); if(!h){ toast('되돌릴 편집이 없습니다'); return; } ED.rooms=h.rooms; ED.doors=h.doors; ED.windows=h.windows; ED.fixtures=h.fixtures||{}; ED.moved=h.moved; ED.n--; ED.dirty=ED.hist.length>0; drawPlan(); renderEdBar(); },true);
+  // ---- 지우기 (Backspace / Delete): 세대 보기에서 고른 문·창·가구 → 지움, 실 사이 벽 → 두 실을 합침 (적용 전 미리보기)
+  function roomTypeIdx(o){ const I=ED.I, a=P_(I,o.x,o.y), b=P_(I,o.x+o.w,o.y+o.h), c=[(a[0]+b[0])/2,(a[1]+b[1])/2]; return ED.rooms.findIndex(r=>c[0]>r.t0&&c[0]<r.t1&&c[1]>r.d0&&c[1]<r.d1); }
+  function isoDelete(){ if(!ISO||!sel.length) return false; if(!edStart()) return true; const f=F(), idx=byId(); const snap0={rooms:ED.rooms,doors:ED.doors,windows:ED.windows,fixtures:ED.fixtures,moved:Object.assign({},ED.moved)};
+    let rooms=JSON.parse(JSON.stringify(ED.rooms)), doors=Object.assign({},ED.doors), wins=Object.assign({},ED.windows), fxs=Object.assign({},ED.fixtures); const done=[], skip=[];
+    sel.forEach(t=>{ const o=idx[t.id], k=kindOf(o); if(!o) return;
+      if(k==='room'){ skip.push(`실(${o.name}) — 실은 사이 벽을 지워 합치세요`); return; }
+      if(k==='fixture'){ const r=idx[o.room]; const same=(f.fixtures||[]).filter(x=>x.room===o.room&&x.kind===o.kind); fxs[`${r.name}|${o.kind}|${same.indexOf(o)}`]={deleted:true}; ED.moved['del:'+o.id]=1; done.push(o.label||o.kind); }
+      else if(k==='window'){ const r=idx[o.room]; if(!r){ skip.push('창(실 정보 없음)'); return; } wins[r.name]={deleted:true}; ED.moved['del:'+o.id]=1; done.push(r.name+' 창'); }
+      else if(k==='door'){ const own=idx[o.owner]; if(!doorEditable(o)||!own){ skip.push('이 문'); return; } const nm=own.kind==='zone'&&!own.sub?'*':own.name; doors[nm]={deleted:true}; ED.moved['del:'+o.id]=1; done.push((nm==='*'?'주 공간':nm)+' 문'); }
+      else if(k==='wall'){ if(!wallEditable(o)){ skip.push('바깥·세대 경계 벽'); return; } const ra=idx[o.rooms[0]], rb=idx[o.rooms[1]]; const save=ED.rooms; ED.rooms=rooms; const ia=roomTypeIdx(ra), ib=roomTypeIdx(rb); ED.rooms=save;
+        if(ia<0||ib<0||ia===ib){ skip.push('벽'); return; } const A=rooms[ia], B_=rooms[ib]; const u={t0:Math.min(A.t0,B_.t0),t1:Math.max(A.t1,B_.t1),d0:Math.min(A.d0,B_.d0),d1:Math.max(A.d1,B_.d1)};
+        if(Math.abs((u.t1-u.t0)*(u.d1-u.d0)-((A.t1-A.t0)*(A.d1-A.d0)+(B_.t1-B_.t0)*(B_.d1-B_.d0)))>0.01){ skip.push(`${A.name}·${B_.name} 사이 벽 (합치면 직사각형이 아님)`); return; }
+        const big=(A.t1-A.t0)*(A.d1-A.d0)>=(B_.t1-B_.t0)*(B_.d1-B_.d0)?A:B_; const m={name:big.name,t0:u.t0,t1:u.t1,d0:u.d0,d1:u.d1}; if(big.kind) m.kind=big.kind;
+        rooms=rooms.filter((r,i)=>i!==ia&&i!==ib); rooms.push(m); ED.moved['del:'+o.id]=1; done.push(`${A.name}+${B_.name} 합침`); } });
+    if(!done.length){ toast('지울 수 없음: '+(skip.join(', ')||'선택한 것')); return true; }
+    ED.hist.push(snap0); ED.rooms=rooms; ED.doors=doors; ED.windows=wins; ED.fixtures=fxs; ED.dirty=true; ED.n+=done.length; sel=[]; renderSel(); renderEdBar();
+    toast(`지움: ${done.join(', ')}${skip.length?' · 못 지움: '+skip.join(', '):''} — “적용”을 누르면 반영 (Ctrl+Z 되돌리기)`); return true; }
+  function renderEdBar(){ const b=$('edBar'); if(!b) return; if(!ED||!ED.dirty){ b.innerHTML=''; return; }
+    b.innerHTML=`<span class="dirty">● 적용 전 · 편집 ${ED.n}</span><button class="btn sm primary" id="edApply">${ED.T.instances.length}곳에 적용</button><button class="btn sm" id="edUndo" title="Ctrl+Z">↶ 한 단계</button><button class="btn sm" id="edCancel">편집 취소</button>`;
+    $('edApply').onclick=edApply; $('edUndo').onclick=()=>{ const h=ED.hist.pop(); if(h){ ED.rooms=h.rooms; ED.doors=h.doors; ED.windows=h.windows; ED.fixtures=h.fixtures||{}; ED.moved=h.moved; ED.n--; ED.dirty=ED.hist.length>0; } drawPlan(); renderEdBar(); };
+    $('edCancel').onclick=()=>{ ED=null; drawPlan(); renderEdBar(); }; }
+  async function edApply(){ if(!ED) return; const b=$('edApply'); if(b){ b.disabled=true; b.textContent='다시 계산 중…'; }
+    try{ const rooms=ED.rooms.map(r=>{ const o={name:r.name,t0:r3_(r.t0),t1:r3_(r.t1),d0:r3_(r.d0),d1:r3_(r.d1)}; if(r.kind) o.kind=r.kind; if(r.door) o.door=r.door; if(r.emergency) o.emergency=true; return o; });
+      const r=await fetch('/api/plan/typeedit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:ED.T.key,rooms,doors:ED.doors,windows:ED.windows,fixtures:ED.fixtures})}); const j=await r.json(); if(!r.ok||!j.ok) throw new Error(j.error||r.status);
+      const code=ED.T.code, nI=ED.T.instances.length, zone=ISO.zone, fid=ISO.fid; ED=null; ISO=null; const c=$('isoCard'); if(c) c.remove();
+      await reloadDoc(); const f=doc.floors[floorIdxOf(fid)]; const r0=f&&f.rooms.find(x=>x.zone===zone); if(r0) enterIso(r0); toast(`${code} 수정을 ${nI}곳에 반영했습니다 (벽·문·창 다시 계산)`); }
+    catch(err){ toast('적용 실패: '+err.message); if(b){ b.disabled=false; b.textContent='다시 시도'; } } }
+  // 초안 미리보기: 바뀐 실 경계(굵은 선) · 옮긴 문(주황) · 끄는 중인 벽/문
+  function drawDraft(g_){ if(!ISO||!ED&&!EDrag) return; const s=px(); const ti=ED||instOf(); if(!ti) return; const I=ti.I;
+    const rooms=(EDrag&&EDrag.preview&&EDrag.preview.cand)||(ED&&ED.rooms); const C='#e8590c';
+    if(rooms&&(ED&&ED.dirty||EDrag&&EDrag.preview&&EDrag.preview.cand)){ const bad=EDrag&&EDrag.preview&&EDrag.preview.bad;
+      // 원래 세대 칸막이는 흐리게
+      F().walls.forEach(w=>{ if(wallEditable(w)){ const n=$('plan').querySelector(`[data-id="${w.id}"]`); if(n) n.style.opacity='0.25'; } });
+      rooms.forEach(r=>{ const a=Q_(I,r.t0,r.d0), b=Q_(I,r.t1,r.d1), x0=Math.min(a[0],b[0]), x1=Math.max(a[0],b[0]), y0=Math.min(a[1],b[1]), y1=Math.max(a[1],b[1]);
+        el('rect',{x:x0,y:-y1,width:x1-x0,height:y1-y0,fill:bad?'rgba(217,45,32,.08)':'none',stroke:bad?'#d92d20':C,'stroke-width':2.2,'vector-effect':'non-scaling-stroke','pointer-events':'none'},g_);
+        if((x1-x0)/s>34&&(y1-y0)/s>22){ const t=el('text',{x:(x0+x1)/2,y:-(y0+y1)/2+4*s,'font-size':10*s,'text-anchor':'middle',fill:bad?'#d92d20':C,'font-weight':700,stroke:'var(--panel)','stroke-width':2.5*s,'paint-order':'stroke','pointer-events':'none'},g_); t.textContent=`${r.name} ${fmt((r.t1-r.t0)*(r.d1-r.d0),1)}㎡`; } }); }
+    const mark=(q,w,label)=>{ const hz=Math.abs(w.a[1]-w.b[1])<1e-6, L=0.9; el('rect',{x:hz?q[0]-L/2:q[0]-0.15,y:hz?-q[1]-0.15:-q[1]-L/2,width:hz?L:0.3,height:hz?0.3:L,fill:C,'pointer-events':'none'},g_);
+      if(label){ const t=el('text',{x:q[0],y:-q[1]-0.35,'font-size':9.5*s,'text-anchor':'middle',fill:C,'font-weight':800,stroke:'var(--panel)','stroke-width':2.5*s,'paint-order':'stroke','pointer-events':'none'},g_); t.textContent=label; } };
+    if(ED) Object.entries(ED.moved).forEach(([k,q])=>{ if(!k.startsWith('door:')) return; const o=byId()[k.slice(5)]; if(!o) return; const w=byId()[o.wall]; const n=$('plan').querySelector(`[data-id="${o.id}"]`); if(n) n.style.opacity='0.25'; const B=doorTargetAt(o,q); if(B) mark(B.q,B.w,'문 (새 위치)'); });
+    if(EDrag&&EDrag.kind==='door'&&EDrag.preview){ mark(EDrag.preview.q,EDrag.preview.w,''); }
+    const winBar=(o,wd,label)=>{ const w=byId()[o.wall]; if(!w) return; const q=wallPt(w,o.at), hz=Math.abs(w.a[1]-w.b[1])<1e-6, T_=0.32, WC='#1c7ed6';
+      el('rect',{x:hz?q[0]-wd/2:q[0]-T_/2,y:hz?-q[1]-T_/2:-q[1]-wd/2,width:hz?wd:T_,height:hz?T_:wd,fill:WC,'fill-opacity':.75,stroke:'#fff','stroke-width':1,'vector-effect':'non-scaling-stroke','pointer-events':'none'},g_);
+      const t=el('text',{x:q[0]+(hz?0:0.45),y:-q[1]-(hz?0.45:0),'font-size':9.5*s,'text-anchor':'middle',fill:WC,'font-weight':800,stroke:'var(--panel)','stroke-width':2.5*s,'paint-order':'stroke','pointer-events':'none'},g_); t.textContent=label||`${fmt(wd,1)}m`;
+      const n=$('plan').querySelector(`[data-id="${o.id}"]`); if(n) n.style.opacity='0.25'; };
+    if(ED) Object.entries(ED.moved).forEach(([k,v])=>{ if(!k.startsWith('win:')) return; const o=byId()[k.slice(4)]; if(o) winBar(o,v,`창 ${fmt(v,1)}m`); });
+    if(EDrag&&EDrag.kind==='win'&&EDrag.preview) winBar(EDrag.o,EDrag.preview.w);
+    if(EDrag&&EDrag.kind==='room'&&EDrag.preview&&EDrag.preview.cand&&EDrag.ri>=0){ const r=EDrag.preview.cand[EDrag.preview.ni!=null?EDrag.preview.ni:EDrag.ri], a=Q_(I,r.t0,r.d0), b=Q_(I,r.t1,r.d1);
+      el('rect',{x:Math.min(a[0],b[0]),y:-Math.max(a[1],b[1]),width:Math.abs(b[0]-a[0]),height:Math.abs(b[1]-a[1]),fill:EDrag.preview.bad?'rgba(217,45,32,.18)':'rgba(31,79,209,.2)',stroke:EDrag.preview.bad?'#d92d20':'#1f4fd1','stroke-width':2.5,'vector-effect':'non-scaling-stroke','pointer-events':'none'},g_); }
+    if(ED) Object.keys(ED.moved).forEach(k=>{ if(!k.startsWith('del:')) return; const id=k.slice(4), o=byId()[id]; if(!o) return; const kd=kindOf(o); let cx,cy,R=0.35;
+      if(kd==='fixture'){ cx=o.x+o.w/2; cy=o.y+o.h/2; R=Math.min(o.w,o.h)/2; } else if(kd==='wall'){ cx=(o.a[0]+o.b[0])/2; cy=(o.a[1]+o.b[1])/2; } else { const w=byId()[o.wall]; if(!w) return; const q=wallPt(w,o.at); cx=q[0]; cy=q[1]; R=Math.max(0.3,o.w/2); }
+      document.querySelectorAll(`#plan [data-id="${id}"]`).forEach(n=>{ if(!n.closest('#gHit')) n.style.opacity='0.15'; });
+      const X='#d92d20'; el('line',{x1:cx-R,y1:-cy-R,x2:cx+R,y2:-cy+R,stroke:X,'stroke-width':2.5,'vector-effect':'non-scaling-stroke','pointer-events':'none'},g_); el('line',{x1:cx-R,y1:-cy+R,x2:cx+R,y2:-cy-R,stroke:X,'stroke-width':2.5,'vector-effect':'non-scaling-stroke','pointer-events':'none'},g_); });
+    const fxBox=(o,x,y)=>{ el('rect',{x,y:-(y+o.h),width:o.w,height:o.h,fill:'rgba(232,89,12,.18)',stroke:C,'stroke-width':2,'vector-effect':'non-scaling-stroke','pointer-events':'none'},g_);
+      const n=$('plan').querySelector(`#gFix [data-id="${o.id}"]`)||$('plan').querySelector(`[data-id="${o.id}"]`); if(n) n.style.opacity='0.25';
+      if(o.w/s>30){ const t=el('text',{x:x+o.w/2,y:-(y+o.h/2)+3.5*s,'font-size':9*s,'text-anchor':'middle',fill:C,'font-weight':800,'pointer-events':'none'},g_); t.textContent=o.label||''; } };
+    if(ED) Object.entries(ED.moved).forEach(([k,v])=>{ if(!k.startsWith('fix:')) return; const o=byId()[k.slice(4)]; if(o&&!(EDrag&&EDrag.kind==='fix'&&EDrag.o===o)) fxBox(o,v[0],v[1]); });
+    if(EDrag&&EDrag.kind==='fix'&&EDrag.preview) fxBox(EDrag.o,EDrag.preview.x,EDrag.preview.y); }
+  // 얇은 문·벽을 잡기 쉽게: 보이지 않는 넓은 잡기 영역 (data-id 그대로 → 선택·끌기 모두)
+  // 클릭 박스: 얇은 선·호로 그린 객체도 눈에 보이는 범위 전체를 잡을 수 있게 (보이지 않는 사각형, data-id 그대로 → 선택·끌기)
+  //   세대 보기: 그 세대의 벽·문(열림 범위 포함)·창·가구 / 평소: 위쪽 '선택 대상'이 벽·문·창·계단이면 그 층 전체
+  function hitAreas(){ const svg_=$('plan'); let gh=$('gHit'); if(!gh){ gh=document.createElementNS(NS,'g'); gh.id='gHit'; } svg_.insertBefore(gh,$('gSel')); gh.innerHTML='';
+    if(tab!=='plan'||layers.zoning) return; const f=F(), idx=byId();
+    const inScope=id=>ISO?ISO.ids.has(id)&&!ISO.rooms.has(id):true;
+    const want=k=>{ if(ISO) return true; return filter==='wall'?k==='wall':filter==='opening'?(k==='door'||k==='window'):filter==='core'?(k==='stair'||k==='elevator'):false; };
+    const add=(id,x,y,w,h)=>{ const r=el('rect',{x,y,width:Math.max(0.05,w),height:Math.max(0.05,h)},gh); r.setAttribute('data-id',id); r.setAttribute('class','hitbox'); };
+    const vis=k=>{ const L=KIND2L[k]; return !L||(layers[L]&&!locks[L]); };
+    if(want('wall')&&vis('wall')) f.walls.forEach(w=>{ if(!inScope(w.id)) return; const hz=Math.abs(w.a[1]-w.b[1])<1e-6, B=Math.max(0.2,w.t/2+0.1), x0=Math.min(w.a[0],w.b[0]), x1=Math.max(w.a[0],w.b[0]), y0=Math.min(w.a[1],w.b[1]), y1=Math.max(w.a[1],w.b[1]);
+      if(hz) add(w.id,x0+0.1,-y0-B,x1-x0-0.2,2*B); else add(w.id,x0-B,-y1+0.1,2*B,y1-y0-0.2); });
+    if(want('window')&&vis('window')) f.openings.forEach(o=>{ if(o.kind!=='window'||!inScope(o.id)) return; const w=idx[o.wall]; if(!w) return; const q=wallPt(w,o.at), hz=Math.abs(w.a[1]-w.b[1])<1e-6, h=o.w/2, B=Math.max(0.3,w.t/2+0.15);
+      add(o.id,q[0]-(hz?h:B),-q[1]-(hz?B:h),hz?2*h:2*B,hz?2*B:2*h); });
+    if(ISO&&vis('fixture')) (f.fixtures||[]).forEach(x=>{ if(!inScope(x.id)) return; add(x.id,x.x,-(x.y+x.h),x.w,x.h); });
+    if(want('door')&&vis('door')) f.openings.forEach(o=>{ if(o.kind!=='door'||!inScope(o.id)) return; const w=idx[o.wall]; if(!w) return; const q=wallPt(w,o.at), hz=Math.abs(w.a[1]-w.b[1])<1e-6, h=o.w/2, t=w.t/2+0.05;
+      // 열리는 쪽: swingTo 실이 벽의 어느 쪽인지 → 그쪽으로 문 폭만큼 (호 전체)
+      const to=idx[o.swingTo]; let sg=0; if(to){ const c=hz?to.y+to.h/2-q[1]:to.x+to.w/2-q[0]; sg=c>0?1:-1; }
+      const lo=sg<0?-o.w:-t-0.1, hi=sg>0?o.w:t+0.1;   // 벽에서 직각 방향 범위
+      if(hz) add(o.id,q[0]-h,-(q[1]+hi),2*h,hi-lo); else add(o.id,q[0]+lo,-q[1]-h,hi-lo,2*h); });
+    if(want('stair')&&vis('stair')) [...(f.stairs||[]),...(f.elevators||[])].forEach(q=>{ if(!inScope(q.id)) return; add(q.id,q.x,-(q.y+q.h),q.w,q.h); });
+    gh.querySelectorAll('rect').forEach(r=>{ r.setAttribute('fill','transparent'); r.style.pointerEvents='all'; }); }
+  function applyIso(){ const svg_=$('plan'); const dimG=['gZone','gCtx','gSite','gLabels','gPark'];
+    svg_.querySelectorAll('[data-id]').forEach(n=>{ if(n.closest('#gSel,#gPins')) return; n.style.opacity=ISO&&!ISO.ids.has(n.getAttribute('data-id'))?'0.14':''; });
+    dimG.forEach(id=>{ const n=$(id); if(n) n.style.opacity=ISO?'0.14':''; });
+    drawIsoLayer(); svg_.classList.toggle('isomode',!!ISO); }
+  // 세대 보기 위 덧그림 (외곽 점선 · 편집 미리보기 · 잡기 영역) — 끄는 동안에는 이것만 다시 그림 (부드럽게)
+  function drawIsoLayer(){ try{ return drawIsoLayer2D(); } finally { overlay3D(); } }
+  function drawIsoLayer2D(){ const svg_=$('plan'); let gi=$('gIso'); if(!gi){ gi=document.createElementNS(NS,'g'); gi.id='gIso'; } svg_.insertBefore(gi,$('gSel')); gi.innerHTML='';
+    if(ISO){ const rs=[...ISO.rooms].map(id=>byId()[id]).filter(Boolean); if(rs.length){ const s=px(); const x0=Math.min(...rs.map(r=>r.x)), x1=Math.max(...rs.map(r=>r.x+r.w)), y0=Math.min(...rs.map(r=>r.y)), y1=Math.max(...rs.map(r=>r.y+r.h));
+      el('rect',{x:x0,y:-y1,width:x1-x0,height:y1-y0,fill:'none',stroke:'var(--accent)','stroke-width':2.5,'vector-effect':'non-scaling-stroke','stroke-dasharray':'7 4'},gi);
+      const t=el('text',{x:x0+4*s,y:-y1-5*s,'font-size':12*s,'font-weight':800,fill:'var(--accent)',stroke:'var(--panel)','stroke-width':3*s,'paint-order':'stroke'},gi); t.textContent=ISO.unit?ISO.unit+'호':(rs[0].zname||rs[0].name); }
+      const n_=$('isoN'); if(n_) n_.textContent=sel.length?`${sel.length}개 고름`:''; drawDraft(gi); }
+    if(!EDrag) hitAreas(); if(hovId) drawHover(byId()[hovId]?hovId:(hovId=null)); }
+  let rafQ=null; const sched=fn=>{ if(rafQ) return; rafQ=requestAnimationFrame(()=>{ rafQ=null; fn(); }); };
+  // ---- 벽 끝 처리 (2D·3D 공통): 벽끼리 겹치지 않게
+  //  · 다른 방향 벽이 그 점을 지나가면(또는 양쪽으로 이어지면) → 그 벽 면에서 멈춤
+  //  · 같은 방향 벽이 그 점에서 이어지면 → 정확히 그 점에서 멈춤 (서로 겹치지 않음)
+  //  · 모서리(ㄱ자) → 등급 높은 벽이 모서리를 덮고 낮은 벽은 면에서 멈춤, 같으면 가로 벽이 덮음
+  wallEnds=function(f){ if(f._wend2) return f._wend2; const m={}, E=1e-4; const isH=w=>Math.abs(w.a[1]-w.b[1])<1e-6;
+    const rank=w=>w.t*10+(WRANK[w.kind]||0)*0.01; const H=f.walls.filter(isH), V=f.walls.filter(w=>!isH(w));
+    const span=q=>{ const h=isH(q); return {c:h?q.a[1]:q.a[0], lo:h?Math.min(q.a[0],q.b[0]):Math.min(q.a[1],q.b[1]), hi:h?Math.max(q.a[0],q.b[0]):Math.max(q.a[1],q.b[1])}; };
+    const SP=new Map(f.walls.map(q=>[q,span(q)]));
+    const off=(w,P,same,perp)=>{ const pass=[], ends=[]; let sideLo=false, sideHi=false;
+      perp.forEach(q=>{ const s=SP.get(q), qh=isH(q); const pc=qh?P[1]:P[0], pl=qh?P[0]:P[1]; if(Math.abs(pc-s.c)>E) return;
+        if(pl>s.lo+E&&pl<s.hi-E) pass.push(q); else if(Math.abs(pl-s.lo)<E){ ends.push(q); sideHi=true; } else if(Math.abs(pl-s.hi)<E){ ends.push(q); sideLo=true; } });
+      if(pass.length||(sideLo&&sideHi)) return -Math.max(...pass.concat(ends).map(q=>q.t))/2;          // 지나가는 벽 면에서 멈춤
+      const cont=same.some(q=>q!==w&&(Math.hypot(q.a[0]-P[0],q.a[1]-P[1])<E||Math.hypot(q.b[0]-P[0],q.b[1]-P[1])<E));
+      if(cont) return 0;                                                                                 // 같은 줄로 이어짐
+      if(!ends.length) return 0;
+      const dom=ends.reduce((a,q)=>rank(q)>rank(a)?q:a); const rw=rank(w), rd=rank(dom);
+      return (rw>rd+1e-9||(Math.abs(rw-rd)<=1e-9&&isH(w)))? Math.max(...ends.map(q=>q.t))/2 : -dom.t/2; };
+    H.forEach(w=>m[w.id]=[off(w,w.a,H,V),off(w,w.b,H,V)]); V.forEach(w=>m[w.id]=[off(w,w.a,V,H),off(w,w.b,V,H)]); return f._wend2=m; };
+  // ---- 2D 그리기 확장
+  const baseDraw=drawPlan;
+  drawPlan=function(){ baseDraw(); if(!doc) return; const s=px(), f=F();
+    const gs=$('gSite'); if(!layers.site) gs.innerHTML='';
+    else {
+      el('line',{x1:Math.min(...doc.site.uv.map(p=>p[0]))-3,y1:0,x2:Math.max(...doc.site.uv.map(p=>p[0]))+3,y2:0,stroke:'#1971c2','stroke-width':1.3,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke'},gs);
+      if(typeof CTX!=='undefined'&&CTX&&!CTX.error){
+        let gc=$('gCtx'); if(!gc){ gc=document.createElementNS(NS,'g'); gc.id='gCtx'; $('gSite').before(gc); } gc.innerHTML='';
+        if(layers.ctx2d) CTX.buildings.filter(b=>!b.onSite).forEach(b=>el('polygon',{points:b.pts.map(p=>p[0]+','+(-p[1])).join(' '),fill:'var(--chip)',stroke:'var(--line)','stroke-width':1,'vector-effect':'non-scaling-stroke'},gc));
+        const fr=CTX.roads.find(r=>r.front); if(fr){ const t=el('text',{x:(Math.min(...doc.site.uv.map(p=>p[0]))+Math.max(...doc.site.uv.map(p=>p[0])))/2,y:5*s+3,'font-size':12*s,'text-anchor':'middle',fill:'var(--muted)','font-weight':700},gs); t.textContent=(fr.frontName||'정면 도로')+' ↓'; } }
+      gs.appendChild(gs.firstChild); }   // 대지 경계 폴리곤을 맨 위로
+    drawZones();
+    applyOrder(); applyIso(); selTint(); if(ISO&&ISO.fid!==f.id) exitIso(); siteCard(); emptyGuide(); if(typeof drawDrawLayer==='function'&&DTOOL) drawDrawLayer(); if(typeof drawSketch==='function') drawSketch(); const db=$('drawBar'); if(db) db.style.display=tab==='plan'&&!ISO?'':'none'; };
+  function drawZones(){ const s=px(), f=F(); let gz=$('gZone'); if(!gz){ gz=document.createElementNS(NS,'g'); gz.id='gZone'; $('gRooms').after(gz); } gz.innerHTML='';
+    if(layers.zoning&&Z){ const zf=Z.floors.find(x=>x.id===f.id);
+      if(zf){ el('polygon',{points:zf.outline.map(p=>p[0]+','+(-p[1])).join(' '),fill:'none',stroke:'#e8590c','stroke-width':1.6,'stroke-dasharray':'3 3','vector-effect':'non-scaling-stroke'},gz);
+
+        zf.zones.forEach(z=>{ const c=ZCOL[z.type]||'#888', on=zSel.has(z.id); el('rect',{x:z.x,y:-(z.y+z.h),width:z.w,height:z.h,fill:c,'fill-opacity':on?.55:.3,stroke:on?'var(--askc, #f0507a)':c,'stroke-width':on?3:1.4,'vector-effect':'non-scaling-stroke','data-zone':z.id,style:'cursor:pointer'},gz);
+          // 구역 이름: 구역 왼쪽 위 모서리에 작게 (실 이름·세대 번호와 겹치지 않게). 세대는 세대 번호 레이어가 켜져 있으면 생략
+          if(layers.zlabels&&Math.min(z.w,z.h)/s>22){ const fs=9.5*s; const t=el('text',{x:z.x+3*s,y:-(z.y+z.h)+fs+3*s,'font-size':fs,fill:c,'font-weight':700,stroke:'var(--panel)','stroke-width':2.5*s,'paint-order':'stroke'},gz);
+            t.textContent=z.type==='unit'?z.name:(z.name.length>12?(ZNAME[z.type]||'')+' · '+z.name.slice(0,10)+'…':z.name); } });
+        // 고른 구역 하나의 크기 조절 손잡이 (매번 새로 그림 — 예전 손잡이가 남지 않게)
+        if(zSel.size===1){ const zz=zf.zones.find(q=>zSel.has(q.id)); if(zz){ const hs=5*s; [[zz.x,zz.y],[zz.x+zz.w,zz.y],[zz.x,zz.y+zz.h],[zz.x+zz.w,zz.y+zz.h],[zz.x+zz.w/2,zz.y],[zz.x+zz.w/2,zz.y+zz.h],[zz.x,zz.y+zz.h/2],[zz.x+zz.w,zz.y+zz.h/2]].forEach(p=>el('rect',{x:p[0]-hs/2,y:-p[1]-hs/2,width:hs,height:hs,fill:'#fff',stroke:'var(--askc, #f0507a)','stroke-width':1.5,'vector-effect':'non-scaling-stroke','pointer-events':'none'},gz)); } } } } }
+  // ---- 아직 그린 것이 없을 때: 직접 그리기 안내 (자동 시작안 없이 시작한 프로젝트)
+  function emptyGuide(){ let c=$('emptyGuide'); const empty=doc&&doc.floors.every(f=>!(f.rooms||[]).length);
+    const drawn=Z&&Z.floors.some(f=>f.zones.length);
+    if(!empty||tab!=='plan'||drawn||DTOOL){ if(c) c.style.display='none'; return; }
+    if(!c){ c=document.createElement('div'); c.id='emptyGuide'; c.className='emptyguide'; $('planPane').appendChild(c);
+      c.innerHTML=`<b>외곽선과 조닝을 그려 주세요</b>
+        <p>대지·건축선·주변 맥락·법규 값만 준비돼 있습니다. 위쪽 <b>그리기</b> 막대로 이 화면에서 바로 그리면, 그것을 바탕으로 건물이 만들어집니다.</p>
+        <ol><li><b>✒ 외곽선</b> — 펜으로 점을 찍어 대충 그리고 점을 끌어 고치기 → GPT에게 “외곽선 다듬어줘”(직각·대지와 평행) → <b>층에 적용</b></li>
+        <li><b>▤ 층</b> — 지상·지하 층수와 층 높이</li>
+        <li>구역 종류를 고르고 <b>▭ 구역</b> — 드래그해서 세대·복도·근생·주차·램프, 코어는 클릭</li>
+        <li><b>⧉ 층 복사</b>로 기준층을 위층들에 — 저장될 때마다 계획설계가 자동으로 만들어집니다</li></ol>
+        <button class="btn primary" id="egStart">✒ 외곽선부터 그리기</button>
+        <span class="hint2">고르기·옮기기·크기·지우기(Backspace)·Ctrl+Z는 그리기 도구를 끈 조닝 레이어에서</span>`;
+      c.querySelector('#egStart').onclick=()=>setTool('pen'); }
+    c.style.display=''; }
+  // ---- 대지 정보 카드 (2D 왼쪽 위)
+  function siteCard(){ let c=$('siteCard'); if(!c){ c=document.createElement('div'); c.id='siteCard'; c.className='sitecard'; $('planPane').appendChild(c); }
+    c.style.display=layers.site&&tab==='plan'&&!ISO?'':'none'; const dd=$('lyrDrop'); if(dd) dd.style.display=tab==='plan'?'':'none'; if(!PJ||!Z) { c.innerHTML='<b>대지</b> <span style="color:var(--muted)">불러오는 중…</span>'; return; }
+    const L=PJ.limits||{}, A=+PJ.siteAreaOfficial||1, poly=o=>{ let a=0; for(let i=0;i<o.length;i++){ const p=o[i],q=o[(i+1)%o.length]; a+=p[0]*q[1]-q[0]*p[1]; } return Math.abs(a)/2; };
+    const up=Z.floors.filter(x=>x.level>0); const cov=Math.max(...up.map(x=>poly(x.outline)))/A*100;
+    const far=up.reduce((s,x)=>s+poly(x.outline)-x.zones.filter(z=>['parking','aisle','ramp'].includes(z.type)).reduce((t,z)=>t+z.w*z.h,0),0)/A*100;
+    const H=up.reduce((s,x)=>s+(+x.height||0),0), units=(doc.floors||[]).reduce((s,x)=>s+(x.units||[]).length,0);
+    const none=doc.floors.every(x=>!(x.rooms||[]).length);   // 아직 그리기 전: 건축가능영역이 깔려 있을 뿐이라 수치 대신 '—'
+    const ck=(v,lim)=>none?`— <small>(그리기 전)</small> / ${lim||'—'}`:lim?`<span class="${v<=lim+0.05?'ok':'bad'}">${fmt(v,1)}</span> / ${lim}`:fmt(v,1);
+    const fr=PJ.frontRoad||{};
+    c.innerHTML=`<span class="x" title="숨기기 (레이어 › 대지)">✕</span><b>${esc(PJ.site||'')}</b> · ${esc(PJ.zone||'')}
+      <div class="r"><span>주소</span><span>${esc(PJ.address||'')}</span><span>대지면적</span><span>${fmt(A,1)}㎡</span>
+      <span>건폐율 %</span><span>${ck(cov,L.coverage)}</span><span>용적률 %</span><span>${ck(far,L.far)}</span><span>높이 m</span><span>${ck(H,L.height)}</span>
+      <span>규모</span><span>지상 ${up.length} · 지하 ${Z.floors.length-up.length}층 · ${units}세대</span>
+      <span>건축선</span><span>${esc(fr.name||'정면 도로')} 경계에서 ${fr.setback||0}m (파란 점선)</span>
+      ${PJ.existingBuilding?`<span>기존 건물</span><span>${esc(PJ.existingBuilding.name||PJ.existingBuilding.purpose||'')} · ${fmt(PJ.existingBuilding.gfa,0)}㎡</span>`:''}</div>`;
+    c.querySelector('.x').onclick=()=>{ layers.site=false; saveL(); renderLayers(); drawPlan(); }; }
+  // ---- 이슈 (접기) 개수 표시
+  const baseIss=renderIssues;
+  renderIssues=function(){ baseIss(); const l=F().issues||[], w=l.filter(x=>x.level==='warn'||x.level==='conflict').length;
+    const all=(doc.floors||[]).reduce((s,x)=>s+(x.issues||[]).filter(i=>i.level==='warn'||i.level==='conflict').length,0);
+    const n=$('issN'); if(n){ n.textContent=w?`경고 ${w}`:(l.length?`${l.length}`:'없음'); n.className='issn'+(w?' warn':''); }
+    const t=$('issAll'); if(t) t.textContent=`건물 전체 경고 ${all}`; };
+  // 3D·2D 전환 때 카드 숨김
+  const baseTab=setTab; setTab=function(t){ if(t==='sum'&&$('issBox')) $('issBox').open=true; if(t!=='plan'&&t!=='3d'&&t!=='type'&&t!=='sum') t='plan'; baseTab(t); siteCard(); const b=$('typeBack'); if(b) b.style.display=t==='type'?'':'none'; };
+  // 타입 편집기(문·창·벽·실 끌어서 고치기 → 같은 타입 전체 적용)로 가기 / 돌아오기
+  function openEditor(T){ if(!T){ toast('이 덩어리의 타입을 찾지 못했습니다'); return; } exitIso(); setTab('type'); openType(T.key); if(typeof toggleEdit==='function'&&!tEditMode) toggleEdit(true); }
+  { const tb=document.createElement('button'); tb.id='typeBack'; tb.className='btn sm typeback'; tb.style.display='none'; tb.innerHTML='← 2D로 돌아가기'; tb.onclick=()=>setTab('plan'); $('typePane').appendChild(tb); }
+  // 조닝 편집기에서 저장 → 계획설계가 다시 생성되면 조닝 레이어도 다시 읽기
+  if(typeof reloadDoc==='function'){ const baseReload=reloadDoc; reloadDoc=async function(...a){ const r=await baseReload(...a); try{ if(!zDrag) Z=await g('/api/zoning'); }catch(e){} drawPlan(); return r; }; }
+  // 3D에서 고른 것도 2D와 같이 (덩어리 묶음 → 채팅바 대상)
+  if(typeof init3D==='function'){ const baseInit=init3D; let hooked=false; init3D=function(...a){ const r=baseInit.apply(this,a); if(!hooked&&typeof R!=='undefined'&&R&&R.renderer){ hooked=true;
+      R.renderer.domElement.addEventListener('pointerdown',e=>{ lastAdd=e.shiftKey||e.metaKey||e.ctrlKey; });
+      R.renderer.domElement.addEventListener('pointerup',()=>setTimeout(()=>{ if(tab==='3d') renderSel(); },0));
+      const cv=R.renderer.domElement;
+      // 세대 보기(ISO)에서는 3D에서도 벽·문·창·가구·실을 바로 끌어 고침 — 끄는 동안 카메라 회전 멈춤
+      cv.addEventListener('pointerdown',e=>{ if(!ISO||e.button!==0||document.querySelector('input[name=v3]:checked').value==='all') return; const h=edHit(e); if(!h) return;
+        e.stopImmediatePropagation(); e.preventDefault(); R.ctl.enabled=false; EDrag=Object.assign(h,{m0:worldPt(e),moved:false,add:e.shiftKey||e.metaKey||e.ctrlKey}); try{ cv.setPointerCapture(e.pointerId); }catch(_){} },true);
+      cv.addEventListener('pointermove',e=>{ if(!ISO||EDrag) return; const h=edHit(e); cv.style.cursor=h&&h.kind!=='pick'?(h.kind==='room'?'move':h.kind==='door'||h.kind==='fix'?'grab':'ew-resize'):''; });
+      // 더블클릭: 실 → 그 세대 보기 / 세대 밖 → 나가기 (건물 전체 보기에서는 원래대로 층 상세로)
+      let last3=null, lastDbl=0;
+      const dbl3=e=>{ if(performance.now()-lastDbl<500) return; lastDbl=performance.now(); if(document.querySelector('input[name=v3]:checked').value==='all') return; const room=pick3D(e).find(c=>c.k==='room'); if(!room){ exitIso(); return; }
+        if(ISO&&ISO.rooms.has(room.id)) return; if(ISO) exitIso(); enterIso(room.o); };
+      // 브라우저 dblclick 은 첫 클릭 뒤 장면을 다시 지으면 안 올 때가 있어 직접 판별
+      cv.addEventListener('pointerdown',e=>{ if(e.button!==0) return; const now=performance.now(); const isD=last3&&now-last3.t<380&&Math.hypot(e.clientX-last3.x,e.clientY-last3.y)<8; last3=isD?null:{t:now,x:e.clientX,y:e.clientY};
+        if(isD&&!EDrag){ e.stopImmediatePropagation(); dbl3(e); } },true);
+      cv.addEventListener('dblclick',e=>{ if(document.querySelector('input[name=v3]:checked').value!=='all'){ e.stopImmediatePropagation(); dbl3(e); } },true); } return r; }; }
+  // 3D 덧그림: 2D에서 그린 미리보기(gIso·gSelFill)를 그대로 3D 바닥 위 선·면으로 옮김 + 세대 보기 반투명
+  function cssCol(v){ const m=/var\((--[\w-]+)(?:,\s*([^)]+))?\)/.exec(v||''); if(m) return css(m[1])||m[2]||'#f0507a'; return v; }
+  function parseCol(v){ v=cssCol(v); if(!v||v==='none'||v==='transparent') return null; const m=/rgba?\(([^)]+)\)/.exec(v); if(m){ const p=m[1].split(',').map(x=>+x); return {c:new THREE.Color(p[0]/255,p[1]/255,p[2]/255),a:p.length>3?p[3]:1}; } try{ return {c:new THREE.Color(v),a:1}; }catch(_){ return null; } }
+  function overlay3D(){ if(typeof R==='undefined'||!R||!R.scene) return; if(!R.ov){ R.ov=new THREE.Group(); R.scene.add(R.ov); } const ov=R.ov; while(ov.children.length){ const c=ov.children.pop(); c.geometry&&c.geometry.dispose(); }
+    if(tab!=='3d'||document.querySelector('input[name=v3]:checked').value==='all') return; const Y=(F().elev||0)+0.06;
+    const P=(x,y)=>new THREE.Vector3(x,Y,y);   // SVG (x, -v) → 3D (u, 높이, -v) : SVG y 가 곧 3D z
+    ['gIso','gSelFill'].forEach(gid=>{ const g=$(gid); if(!g) return; g.querySelectorAll('rect,line').forEach(n=>{
+      const st=parseCol(n.getAttribute('stroke')), fl=parseCol(n.getAttribute('fill'));
+      if(n.tagName==='line'){ if(!st) return; const geo=new THREE.BufferGeometry().setFromPoints([P(+n.getAttribute('x1'),+n.getAttribute('y1')),P(+n.getAttribute('x2'),+n.getAttribute('y2'))]); ov.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:st.c,depthTest:false}))); return; }
+      const x=+n.getAttribute('x'), y=+n.getAttribute('y'), w=+n.getAttribute('width'), h=+n.getAttribute('height'); if(!(w>0&&h>0)) return;
+      if(fl&&fl.a>0.02){ const pg=new THREE.PlaneGeometry(w,h); pg.rotateX(-Math.PI/2); const me=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:fl.c,transparent:true,opacity:Math.min(.6,fl.a),depthTest:false,side:THREE.DoubleSide})); me.position.set(x+w/2,Y,y+h/2); me.renderOrder=5; ov.add(me); }
+      if(st){ const geo=new THREE.BufferGeometry().setFromPoints([P(x,y),P(x+w,y),P(x+w,y+h),P(x,y+h),P(x,y)]); const ln=new THREE.Line(geo,new THREE.LineBasicMaterial({color:st.c,depthTest:false})); ln.renderOrder=6; ov.add(ln); } }); }); }
+  function dim3D(){ if(typeof R==='undefined'||!R||!R.grp) return; R.grp.traverse(o=>{ if(!o.isMesh) return; const id=o.userData&&o.userData.id; const keep=!ISO||(id&&ISO.ids.has(id));
+      if(!keep){ if(!o.userData._dim){ o.userData._orig=o.material; o.material=o.material.clone(); o.material.transparent=true; o.material.opacity=0.12; o.material.depthWrite=false; o.userData._dim=true; } }
+      else if(o.userData._dim){ o.material=o.userData._orig; o.userData._dim=false; } }); }
+  if(typeof build3D==='function'){ const b3=build3D; build3D=function(...a){ const r=b3.apply(this,a); dim3D(); overlay3D(); return r; }; }
+  // ================= 처음 화면에서 바로 그리기: 외곽선 · 층 · 구역 (조닝 파일에 저장 → 계획설계 자동 생성) =================
+  const DT={unit:'세대',core:'코어',corridor:'복도',lobby:'로비·출입홀',retail:'근린생활시설',public:'공공시설',community:'주민공동시설',parking:'주차열',aisle:'차로',ramp:'램프',mep:'설비·창고'};
+  let DTOOL=null, DZT='unit', DUT='auto', dDraw=null, dPoly=null;
+  const gsnap=v=>{ const g=+((Z&&Z.params&&Z.params.grid)||0.3); return Math.round(v/g)*g; };
+  const r2_=v=>Math.round(v*100)/100;
+  function zfCur(){ return Z&&Z.floors.find(x=>x.id===F().id); }
+  function newZid(){ return 'z'+Math.random().toString(36).slice(2,8); }
+  function unitTypeOf(w,h){ const wd=Math.min(w,h); return wd<4.0?'원룸':wd<5.4?'1.5룸':wd<6.6?'투룸':'쓰리룸'; }
+  function nextUnitName(zf){ const ns=zf.zones.filter(z=>z.type==='unit').map(z=>parseInt(String(z.name).slice(-2),10)).filter(n=>!isNaN(n)); return `${zf.level}${String((ns.length?Math.max(...ns):0)+1).padStart(2,'0')}`; }
+  function ensureBar(){ if($('drawBar')) return; const b=document.createElement('div'); b.id='drawBar'; b.className='drawbar';
+    b.innerHTML=`<span class="dl">그리기</span>
+      <button data-t="pen" title="펜: 클릭으로 점을 찍어 외곽선을 대충 그리기 · 점 끌기·추가·삭제 (대지 › 외곽선 레이어)">✒ 외곽선</button>
+      <button data-t="floors" title="지상·지하 층수와 높이">▤ 층</button>
+      <span class="sep"></span>
+      <select id="dZt" title="그릴 구역 종류">${Object.entries(DT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+      <select id="dUt" title="세대 타입 (자동=폭으로 판단)"><option value="auto">타입 자동</option><option>원룸</option><option>1.5룸</option><option>투룸</option><option>쓰리룸</option><option>59형</option><option>74형</option><option>84형</option></select>
+      <button data-t="zone" title="구역: 드래그해서 사각형 (코어는 클릭 = 정해진 크기)">▭ 구역</button>
+      <button data-t="copy" title="이 층 구역을 다른 층에 복사">⧉ 층 복사</button>
+      <span class="dhint" id="dHint"></span>`;
+    $('planPane').appendChild(b);
+    b.addEventListener('click',e=>{ const t=e.target.closest('button[data-t]'); if(!t) return; const k=t.dataset.t;
+      if(k==='floors') return floorsDialog(); if(k==='copy') return copyFloorDialog();
+      setTool(DTOOL===k?null:k); });
+    $('dZt').onchange=e=>{ DZT=e.target.value; $('dUt').style.display=DZT==='unit'?'':'none'; if(DTOOL!=='zone') setTool('zone'); hint(); };
+    $('dUt').onchange=e=>{ DUT=e.target.value; };
+    document.addEventListener('keydown',e=>{ if(!DTOOL||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+      if(e.key==='Escape'){ e.stopImmediatePropagation(); if(dPoly){ dPoly=null; drawDrawLayer(); hint(); } else setTool(null); }
+      if(e.key==='Enter'&&dPoly){ e.preventDefault(); closePoly(); } },true); }
+  function hint(){ const h=$('dHint'); if(!h) return; h.textContent=!DTOOL?'':DTOOL==='outline'?(dPoly?`점 ${dPoly.length}개 — 첫 점 클릭·더블클릭·Enter로 닫기, Esc 취소`:`${F().id} 외곽선: 드래그=사각형 · 클릭=다각형`):
+      DTOOL==='zone'?(DZT==='core'?'클릭한 곳에 코어 놓기 (A 6.6×9.5 · Shift+클릭=B 6.6×6.1)':`${DT[DZT]} — 드래그해서 그리기 (${+((Z&&Z.params&&Z.params.grid)||0.3)}m 격자)`):''; }
+  function setTool(t){ DTOOL=t; dDraw=null; dPoly=null; document.querySelectorAll('#drawBar button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+    if(t==='zone'&&!layers.zoning){ layers.zoning=true; try{ saveL(); }catch(e){} renderLayers(); }
+    if(t==='pen'&&!layers.sketch){ layers.sketch=true; try{ saveL(); }catch(e){} renderLayers(); }
+    if(t!=='pen'){ PEN=null; skActive=null; } svg.style.cursor=t?'crosshair':''; hint(); penHint(); drawPlan(); }
+  // 그리는 중 미리보기
+  function drawDrawLayer(m){ const svg_=$('plan'); let g_=$('gDraw'); if(!g_){ g_=document.createElementNS(NS,'g'); g_.id='gDraw'; g_.style.pointerEvents='none'; } svg_.insertBefore(g_,$('gSel')); g_.innerHTML=''; const s=px(), C='#1c7ed6';
+    if(dDraw&&dDraw.cur){ const a=dDraw.p0,b=dDraw.cur, x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]); const c=DTOOL==='zone'?(ZCOL[DZT]||C):C;
+      el('rect',{x:x0,y:-y1,width:x1-x0,height:y1-y0,fill:c,'fill-opacity':.2,stroke:c,'stroke-width':2,'stroke-dasharray':'6 3','vector-effect':'non-scaling-stroke'},g_);
+      const t=el('text',{x:x0+(x1-x0)/2,y:-y1-6*s,'font-size':11*s,'text-anchor':'middle',fill:c,'font-weight':800,stroke:'var(--panel)','stroke-width':3*s,'paint-order':'stroke'},g_); t.textContent=`${fmt(x1-x0,1)} × ${fmt(y1-y0,1)}m = ${fmt((x1-x0)*(y1-y0),1)}㎡`; }
+    if(dPoly){ const pts=dPoly.concat(m?[m]:[]); el('polyline',{points:pts.map(p=>p[0]+','+(-p[1])).join(' '),fill:'rgba(28,126,214,.08)',stroke:C,'stroke-width':2,'vector-effect':'non-scaling-stroke'},g_);
+      dPoly.forEach((p,i)=>el('circle',{cx:p[0],cy:-p[1],r:(i?3:5)*s,fill:i?C:'#fff',stroke:C,'stroke-width':1.5,'vector-effect':'non-scaling-stroke'},g_)); } }
+  // 직교 스냅: 직전 점과 가로/세로 맞춤
+  function orthoSnap(p){ if(!dPoly||!dPoly.length) return p; const q=dPoly[dPoly.length-1]; return Math.abs(p[0]-q[0])>=Math.abs(p[1]-q[1])?[p[0],q[1]]:[q[0],p[1]]; }
+  function setOutline(pts){ const zf=zfCur(); if(!zf){ toast('이 층이 조닝에 없습니다'); return; } zf.outline=pts.map(p=>[r2_(p[0]),r2_(p[1])]);
+    const A=Math.abs(pts.reduce((s_,p,i)=>{ const q=pts[(i+1)%pts.length]; return s_+p[0]*q[1]-q[0]*p[1]; },0))/2;
+    const same=Z.floors.filter(x=>x.id!==zf.id&&(x.level>0)===(zf.level>0));
+    if(same.length&&confirm(`다른 ${zf.level>0?'지상':'지하'}층 ${same.length}개에도 같은 외곽선을 적용할까요?`)) same.forEach(x=>x.outline=zf.outline.map(p=>p.slice()));
+    drawPlan(); saveZoning(`${zf.id} 외곽선 ${fmt(A,1)}㎡ (건폐율 약 ${fmt(A/(+((PJ&&PJ.siteAreaOfficial)||1))*100,1)}%)`); }
+  function closePoly(){ if(!dPoly||dPoly.length<3){ toast('점을 3개 이상 찍으세요'); return; } const pts=dPoly; dPoly=null; drawDrawLayer(); setOutline(pts); hint(); }
+  function addZoneRect(x0,y0,x1,y1){ const zf=zfCur(); if(!zf) return; const w=r2_(x1-x0), h=r2_(y1-y0); if(w<0.6||h<0.6){ toast('너무 작습니다 (0.6m 이상)'); return; }
+    const z={id:newZid(),type:DZT,name:DZT==='unit'?nextUnitName(zf):DT[DZT],x:r2_(x0),y:r2_(y0),w,h};
+    if(DZT==='unit') z.unitType=DUT==='auto'?unitTypeOf(w,h):DUT;
+    if(DZT==='parking') z.parkingMode='row'; if(DZT==='ramp'){ z.rampDown=h>=w?'N':'E'; z.landing=0; }
+    zf.zones.push(z); zUndo.push({fid:zf.id,add:z.id}); zSel=new Set([z.id]); drawZones(); saveZoning(`${z.name} 추가 ${fmt(w,1)}×${fmt(h,1)}m`); }
+  function placeCore(p,small){ const zf=zfCur(); if(!zf) return; const w=6.6, h=small?6.1:9.5; const x=r2_(gsnap(p[0]-w/2)), y=r2_(gsnap(p[1]-h/2));
+    const z={id:newZid(),type:'core',name:small?'코어 B (계단1·EV1)':'코어 A (계단1·EV2·비상EV1)',x,y,w,h}; zf.zones.push(z); zUndo.push({fid:zf.id,add:z.id}); zSel=new Set([z.id]); drawZones();
+    saveZoning(`${z.name} 놓음 — 승강기·부속실 문은 동(+u)쪽이니 그쪽에 복도를 붙이세요`); }
+  // 포인터: 도구가 켜져 있으면 그리기가 먼저 (상위 요소 캡처)
+  $('planPane').addEventListener('pointerdown',e=>{ if(!DTOOL||tab!=='plan'||e.button!==0||!svg.contains(e.target)&&e.target!==svg) return; e.stopPropagation(); e.preventDefault();
+    const m=worldPt(e), p=[gsnap(m[0]),gsnap(m[1])];
+    if(DTOOL==='zone'&&DZT==='core'){ placeCore(m,e.shiftKey); return; }
+    if(DTOOL==='outline'&&dPoly){ const q=orthoSnap(p), f0=dPoly[0]; if(Math.hypot(q[0]-f0[0],q[1]-f0[1])<0.6){ closePoly(); return; } dPoly.push(q); drawDrawLayer(); hint(); return; }
+    dDraw={p0:p,cur:null}; },true);
+  window.addEventListener('pointermove',e=>{ if(!DTOOL||tab!=='plan') return; const m=worldPt(e), p=[gsnap(m[0]),gsnap(m[1])];
+    if(dDraw){ if(Math.hypot(p[0]-dDraw.p0[0],p[1]-dDraw.p0[1])>0.3) dDraw.cur=p; sched(()=>drawDrawLayer()); }
+    else if(dPoly) sched(()=>drawDrawLayer(orthoSnap(p))); });
+  window.addEventListener('pointerup',e=>{ if(!DTOOL||!dDraw) return; const d=dDraw; dDraw=null;
+    if(!d.cur){ if(DTOOL==='outline'){ dPoly=[d.p0]; drawDrawLayer(); hint(); } else drawDrawLayer(); return; }
+    const x0=Math.min(d.p0[0],d.cur[0]),x1=Math.max(d.p0[0],d.cur[0]),y0=Math.min(d.p0[1],d.cur[1]),y1=Math.max(d.p0[1],d.cur[1]); drawDrawLayer();
+    if(DTOOL==='outline') setOutline([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]); else if(DTOOL==='zone') addZoneRect(x0,y0,x1,y1); });
+  $('planPane').addEventListener('dblclick',e=>{ if(DTOOL==='outline'&&dPoly){ e.stopPropagation(); closePoly(); } },true);
+  // 층 만들기: 지상·지하 층수와 높이 → 없는 층은 기준 외곽선으로 만들고, 있는 층의 구역은 그대로
+  function floorsDialog(){ if(!Z) return; const up=Z.floors.filter(f=>f.level>0).length, dn=Z.floors.filter(f=>f.level<0).length;
+    const ans=prompt('지상 층수, 지하 층수, 1층 높이, 기준층 높이, 지하층 높이 (쉼표로)\n예) 15, 3, 4.8, 3.0, 3.6',`${up}, ${dn}, 4.8, 3.0, 3.6`); if(!ans) return;
+    const [nu,nd,h1,ht,hb]=ans.split(/[,\s]+/).map(Number); if(!(nu>=1)||!(nd>=0)){ toast('숫자를 확인하세요'); return; }
+    const f1=Z.floors.find(f=>f.level===1)||Z.floors[0], env=(Z.site&&Z.site.envelopeUv)||f1.outline; const byLv=Object.fromEntries(Z.floors.map(f=>[f.level,f])); const out=[];
+    for(let k=nd;k>=1;k--){ const f=byLv[-k]; out.push(f?Object.assign(f,{height:hb||f.height}):{id:'B'+k,name:'지하'+k+'층',level:-k,height:hb||3.6,outline:(byLv[-1]||{}).outline||env.map(p=>p.slice()),zones:[]}); }
+    for(let k=1;k<=nu;k++){ const f=byLv[k]; const h=k===1?(h1||4.8):(ht||3.0); out.push(f?Object.assign(f,{height:h}):{id:k+'F',name:k+'층',level:k,height:h,outline:f1.outline.map(p=>p.slice()),zones:[]}); }
+    const gone=Z.floors.filter(f=>!out.includes(f)&&f.zones.length); if(gone.length&&!confirm(`구역이 있는 층 ${gone.map(f=>f.id).join(', ')}이(가) 지워집니다. 계속할까요?`)) return;
+    Z.floors=out; drawPlan(); saveZoning(`층 구성: 지상 ${nu} · 지하 ${nd}층 (높이 ${h1}/${ht}/${hb}m) — 새 층 외곽선은 1층(지하는 지하1층·건축가능영역)`); }
+  function copyFloorDialog(){ const zf=zfCur(); if(!zf||!zf.zones.length){ toast('이 층에 복사할 구역이 없습니다'); return; }
+    const same=Z.floors.filter(f=>f.id!==zf.id&&(f.level>0)===(zf.level>0)).map(f=>f.id); if(!same.length){ toast('같은 종류(지상/지하)의 다른 층이 없습니다 — ▤ 층에서 층을 만드세요'); return; }
+    const ans=prompt(`${zf.id} 구역 ${zf.zones.length}개를 복사할 층 (예: 3-15 또는 3,4,5)\n같은 층의 기존 구역은 지워집니다`,`${same[0]}-${same[same.length-1]}`.replace(/F/g,'')); if(!ans) return;
+    const lv=new Set(); ans.split(',').forEach(t=>{ const m=t.trim().replace(/F/gi,'').match(/^(B?)(\d+)(?:-(B?)(\d+))?$/i); if(!m) return; const a=(m[1]?-1:1)*+m[2], b=m[4]?(m[3]?-1:1)*+m[4]:a; for(let k=Math.min(a,b);k<=Math.max(a,b);k++) if(k) lv.add(k); });
+    let n=0; Z.floors.forEach(f=>{ if(f.id===zf.id||!lv.has(f.level)) return; f.outline=zf.outline.map(p=>p.slice());
+      f.zones=zf.zones.map(z=>{ const c=JSON.parse(JSON.stringify(z)); c.id=newZid(); if(c.type==='unit') c.name=`${f.level}${String(c.name).slice(-2)}`; return c; }); n++; });
+    drawPlan(); saveZoning(`${zf.id} 구역을 ${n}개 층에 복사`); }
+  // Ctrl+Z: 방금 그린 구역 지우기도 되돌리기
+  { const baseKey=true; document.addEventListener('keydown',async e=>{ if(!(e.key==='z'||e.key==='Z')||!(e.metaKey||e.ctrlKey)||tab!=='plan'||!layers.zoning) return; const u=zUndo[zUndo.length-1]; if(!u||!u.add) return;
+      e.preventDefault(); e.stopImmediatePropagation(); zUndo.pop(); const zf=Z.floors.find(x=>x.id===u.fid); if(!zf) return; zf.zones=zf.zones.filter(z=>z.id!==u.add); zSel=new Set(); drawZones(); await saveZoning('방금 그린 구역 되돌림'); },true); }
+  // ================= 대지 › 외곽선(스케치) 레이어: 펜 도구로 대충 그리고, 점 추가·이동·삭제 =================
+  //  저장: 조닝 파일의 sketch.outline (u·v). 깔끔하게 다듬기는 GPT에게 요청 → tools/outline_clean.py (직각·대지 경계와 평행)
+  let PEN=null, skDrag=null, skActive=null, skSaveT=null;
+  const sk=()=>(Z&&Z.sketch&&Array.isArray(Z.sketch.outline)&&Z.sketch.outline.length>=3)?Z.sketch.outline:null;
+  const s01=v=>Math.round(v*10)/10;
+  function skSave(msg){ clearTimeout(skSaveT); skSaveT=setTimeout(()=>{ Z.sketch=Object.assign(Z.sketch||{},{updated:new Date().toISOString()}); saveZoning(msg||'외곽선 스케치 저장'); },900); }
+  function skArea(p){ return Math.abs(p.reduce((s_,a,i)=>{ const b=p[(i+1)%p.length]; return s_+a[0]*b[1]-b[0]*a[1]; },0))/2; }
+  function drawSketch(cursor){ const svg_=$('plan'); let g_=$('gSketch'); if(!g_){ g_=document.createElementNS(NS,'g'); g_.id='gSketch'; g_.style.pointerEvents='none'; svg_.insertBefore(g_,$('gSel')); } g_.innerHTML='';
+    if(!layers.sketch||!Z||tab!=='plan') return; const s=px(), C='#1c7ed6', edit=DTOOL==='pen'&&!locks.sketch;
+    if(PEN){ const pts=PEN.pts.concat(cursor?[cursor]:[]); el('polyline',{points:pts.map(p=>p[0]+','+(-p[1])).join(' '),fill:'rgba(28,126,214,.08)',stroke:C,'stroke-width':2.2,'vector-effect':'non-scaling-stroke'},g_);
+      PEN.pts.forEach((p,i)=>el('circle',{cx:p[0],cy:-p[1],r:(i?4:6)*s,fill:i?C:'#fff',stroke:C,'stroke-width':2,'vector-effect':'non-scaling-stroke'},g_)); return; }
+    const p=sk(); if(!p) return;
+    el('polygon',{points:p.map(q=>q[0]+','+(-q[1])).join(' '),fill:'rgba(28,126,214,.10)',stroke:C,'stroke-width':2.4,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'},g_);
+    const cx=p.reduce((a,q)=>a+q[0],0)/p.length, cy=p.reduce((a,q)=>a+q[1],0)/p.length, A=skArea(p), site=+((PJ&&PJ.siteAreaOfficial)||0);
+    const t=el('text',{x:cx,y:-cy,'font-size':12*s,'text-anchor':'middle',fill:C,'font-weight':800,stroke:'var(--panel)','stroke-width':3*s,'paint-order':'stroke'},g_); t.textContent=`외곽선 ${fmt(A,1)}㎡${site?` · 건폐율 ${fmt(A/site*100,1)}%`:''}${Z.sketch&&Z.sketch.clean?' · 다듬음':''}`;
+    if(edit){ p.forEach((q,i)=>{ el('rect',{x:q[0]-4*s,y:-q[1]-4*s,width:8*s,height:8*s,fill:i===skActive?C:'#fff',stroke:C,'stroke-width':2,'vector-effect':'non-scaling-stroke'},g_); });
+      p.forEach((q,i)=>{ const r=p[(i+1)%p.length], m=[(q[0]+r[0])/2,(q[1]+r[1])/2]; el('circle',{cx:m[0],cy:-m[1],r:4*s,fill:'#fff',stroke:C,'stroke-width':1.2,'stroke-dasharray':'2 1.5','vector-effect':'non-scaling-stroke'},g_);
+        const pl=el('text',{x:m[0],y:-m[1]+3*s,'font-size':8*s,'text-anchor':'middle',fill:C,'font-weight':900},g_); pl.textContent='+'; }); } }
+  function skHit(m){ const p=sk(); if(!p) return null; const tol=9*px(); let best=null;
+    p.forEach((q,i)=>{ const d=Math.hypot(q[0]-m[0],q[1]-m[1]); if(d<tol&&(!best||d<best.d)) best={kind:'v',i,d}; });
+    if(best) return best;
+    p.forEach((q,i)=>{ const r=p[(i+1)%p.length], c=[(q[0]+r[0])/2,(q[1]+r[1])/2], d=Math.hypot(c[0]-m[0],c[1]-m[1]); if(d<tol&&(!best||d<best.d)) best={kind:'mid',i,d}; });
+    return best; }
+  function penHint(){ const h=$('dHint'); if(!h||DTOOL!=='pen') return; h.innerHTML=PEN?`점 ${PEN.pts.length}개 — 클릭으로 이어 그리기 · 첫 점/더블클릭/Enter로 닫기 · Esc 취소`:
+      sk()?`□ 점 끌기 · ⊕ 가운데 점 끌면 점 추가 · 점 클릭 후 Backspace 삭제 <button class="btn sm" id="skNew">새로 그리기</button> <button class="btn sm" id="skApply" title="이 외곽선을 지상 모든 층 외곽선으로">층에 적용</button>`:'클릭해서 점을 찍어 외곽선을 대충 그리세요 (다듬기는 GPT에게 요청)';
+    const n=$('skNew'); if(n) n.onclick=()=>{ if(!confirm('지금 외곽선을 지우고 새로 그릴까요?')) return; Z.sketch=Object.assign(Z.sketch||{},{outline:[],clean:false}); skActive=null; drawSketch(); penHint(); skSave('외곽선 스케치 지움'); };
+    const a=$('skApply'); if(a) a.onclick=()=>{ const p=sk(); if(!p) return; const ups=Z.floors.filter(f=>f.level>0); ups.forEach(f=>f.outline=p.map(q=>q.slice())); drawPlan(); saveZoning(`외곽선을 지상 ${ups.length}개 층에 적용 (${fmt(skArea(p),1)}㎡)`); }; }
+  $('planPane').addEventListener('pointerdown',e=>{ if(DTOOL!=='pen'||tab!=='plan'||e.button!==0||(!svg.contains(e.target)&&e.target!==svg)) return; if(locks.sketch){ toast('외곽선 레이어가 잠겨 있습니다'); return; }
+    e.stopPropagation(); e.preventDefault(); const m=worldPt(e), p=[s01(m[0]),s01(m[1])];
+    if(PEN){ const f0=PEN.pts[0]; if(PEN.pts.length>=3&&Math.hypot(p[0]-f0[0],p[1]-f0[1])<9*px()){ penClose(); return; } PEN.pts.push(p); drawSketch(p); penHint(); return; }
+    const h=skHit(m); if(h){ const pts=sk(); if(h.kind==='mid'){ pts.splice(h.i+1,0,p); skDrag={i:h.i+1,moved:true}; } else skDrag={i:h.i,moved:false}; skActive=skDrag.i; drawSketch(); return; }
+    if(!sk()){ PEN={pts:[p]}; drawSketch(); penHint(); return; }
+    skActive=null; drawSketch(); },true);
+  window.addEventListener('pointermove',e=>{ if(DTOOL!=='pen'||tab!=='plan') return; const m=worldPt(e), p=[s01(m[0]),s01(m[1])];
+    if(skDrag){ const pts=sk(); if(!pts) return; pts[skDrag.i]=p; skDrag.moved=true; sched(()=>drawSketch()); return; }
+    if(PEN) sched(()=>drawSketch(p)); else { const h=skHit(m); svg.style.cursor=h?(h.kind==='v'?'move':'copy'):'crosshair'; } });
+  window.addEventListener('pointerup',()=>{ if(!skDrag) return; const d=skDrag; skDrag=null; if(d.moved){ if(Z.sketch) Z.sketch.clean=false; skSave('외곽선 점 수정'); } drawSketch(); });
+  function penClose(){ if(!PEN||PEN.pts.length<3){ toast('점을 3개 이상 찍으세요'); return; } Z.sketch={outline:PEN.pts,clean:false}; PEN=null; drawSketch(); penHint(); skSave(`외곽선 스케치 ${fmt(skArea(sk()),1)}㎡ — 다듬기는 GPT에게 “외곽선 다듬어줘”`); }
+  $('planPane').addEventListener('dblclick',e=>{ if(DTOOL==='pen'&&PEN){ e.stopPropagation(); PEN.pts.pop(); penClose(); } },true);
+  document.addEventListener('keydown',e=>{ if(DTOOL!=='pen'||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+    if(e.key==='Enter'&&PEN){ e.preventDefault(); penClose(); return; }
+    if(e.key==='Escape'&&PEN){ e.stopImmediatePropagation(); PEN=null; drawSketch(); penHint(); return; }
+    if((e.key==='Backspace'||e.key==='Delete')&&skActive!=null&&sk()){ e.preventDefault(); e.stopImmediatePropagation(); const pts=sk(); if(pts.length<=3){ toast('점이 3개보다 적어질 수 없습니다'); return; } pts.splice(skActive,1); skActive=null; Z.sketch.clean=false; drawSketch(); skSave('외곽선 점 삭제'); } },true);
+  ensureBar();
+  // ================= 평면도 = 3D 뷰어의 정사영 카메라 (2·3·4단계) =================
+  //  · 2D 탭도 3D와 같은 three.js 렌더러·캔버스로 그림. 카메라는 위에서 내려다보는 정사영, 보이는 범위는 평면 보기(viewBox)와 일치
+  //  · 평면 기호(벽 채움·실·문 열림 호·창·가구·계단·주차·대지·조닝·미리보기)는 평면 그림을 자동으로 평면 3D 도형으로 옮김 (글자는 HTML 라벨)
+  //  · SVG는 더 이상 화면에 그리지 않음 — 보이지 않는 입력·판정 층으로만 남아 선택·끌기·확대·조닝 편집이 그대로 동작
+  //  · ?svg=1 로 열면 예전 SVG 그리기로 (비상용)
+  const GLP=!/[?&]svg=1/.test(location.search)&&!!window.THREE;
+  let P2=null;
+  function planGLInit(){ if(P2||!GLP) return true; if(!window.THREE) return false; if(typeof init3D==='function'&&(typeof R==='undefined'||!R)) init3D(); if(typeof R==='undefined'||!R) return false;
+    const scene=new THREE.Scene(); const cam=new THREE.OrthographicCamera(-10,10,10,-10,-1000,1000); cam.up.set(0,0,-1);
+    const host=document.createElement('div'); host.className='glp-labels'; $('planPane').insertBefore(host,$('planPane').firstChild);
+    P2={scene,cam,groups:{},labels:{},host,dirty:new Set(),all:true,raf:null};
+    document.body.classList.add('glplan');
+    new MutationObserver(ms=>{ const svg_=$('plan'); let cam_=false; ms.forEach(m=>{ if(m.target===svg_&&m.type==='attributes'){ cam_=true; return; } let n=m.target; while(n&&n.parentNode&&n.parentNode!==svg_) n=n.parentNode; if(n&&n.id&&n.parentNode===svg_) P2.dirty.add(n.id); else if(m.target===svg_) P2.all=true; }); if(cam_) planCam(); planKick(); })
+      .observe($('plan'),{subtree:true,childList:true,attributes:true,characterData:true});
+    (function loop(){ requestAnimationFrame(loop); if(tab!=='plan'||!P2||!R) return; if(P2.need){ P2.need=false; R.renderer.render(P2.scene,P2.cam); } })();
+    return true; }
+  function planKick(){ if(!P2) return; if(P2.raf) return; const run=()=>{ if(!P2.raf) return; cancelAnimationFrame(P2.raf.a); clearTimeout(P2.raf.t); P2.raf=null; const svg_=$('plan'); const ids=P2.all?[...svg_.children].map(n=>n.id).filter(Boolean):[...P2.dirty]; P2.all=false; P2.dirty.clear(); ids.forEach(convGroup); planOrder(); placeLabels(); P2.need=true; planRender(); }; P2.raf={a:requestAnimationFrame(run),t:setTimeout(run,120)}; }
+  function planRender(){ if(P2&&R&&tab==='plan'){ P2.need=false; R.renderer.render(P2.scene,P2.cam); } }
+  function planOrder(){ const svg_=$('plan'); [...svg_.children].forEach((n,i)=>{ const g=P2.groups[n.id]; if(g) g.children.forEach(o=>{ o.renderOrder=i*10+(o.userData.stroke?1:0); }); const L=P2.labels[n.id]; if(L) L.el.style.zIndex=String(i); }); }
+  // 보이는 범위: SVG 화면 좌표 ↔ 사용자 좌표 그대로 (viewBox·화면 비율 차이까지 반영)
+  function planCam(){ if(!P2||!R) return; const svg_=$('plan'), r=svg_.getBoundingClientRect(); const M=svg_.getScreenCTM(); if(!M||!r.width) return; const inv=M.inverse(), pt=svg_.createSVGPoint();
+    const u=(x,y)=>{ pt.x=x; pt.y=y; const q=pt.matrixTransform(inv); return [q.x,q.y]; }; const a=u(r.left,r.top), b=u(r.right,r.bottom); const cx=(a[0]+b[0])/2, cy=(a[1]+b[1])/2;
+    const c=P2.cam; c.left=-(b[0]-a[0])/2; c.right=(b[0]-a[0])/2; c.top=(b[1]-a[1])/2; c.bottom=-(b[1]-a[1])/2; c.position.set(cx,500,cy); c.lookAt(cx,0,cy); c.updateProjectionMatrix();
+    P2.k=r.width/(b[0]-a[0]); P2.ox=a[0]; P2.oy=a[1]; placeLabels(); P2.need=true; planRender(); }
+  function placeLabels(){ if(!P2) return; Object.values(P2.labels).forEach(L=>L.items.forEach(it=>{ const x=(it.x-P2.ox)*P2.k, y=(it.y-P2.oy)*P2.k; it.d.style.transform=`translate(${x}px,${y}px) translate(${it.ax},-78%)`; it.d.style.fontSize=Math.max(1,it.fs*P2.k)+'px'; it.d.style.display=it.fs*P2.k<4?'none':''; })); }
+  const colOf=v=>{ if(!v||v==='none'||v.startsWith('url(')) return null; const m=/rgba?\(([^)]+)\)/.exec(v); if(!m) return null; const p=m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return {c:new THREE.Color(p[0]/255,p[1]/255,p[2]/255),a:p.length>3?p[3]:1}; };
+  function convGroup(gid){ const g=$(gid); if(!g||!P2) return; let tg=P2.groups[gid]; if(!tg){ tg=P2.groups[gid]=new THREE.Group(); P2.scene.add(tg); } while(tg.children.length){ const c=tg.children.pop(); c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose(); }
+    let L=P2.labels[gid]; if(!L){ const el_=document.createElement('div'); el_.className='glp-g'; P2.host.appendChild(el_); L=P2.labels[gid]={el:el_,items:[]}; } L.el.innerHTML=''; L.items=[];
+    const gcs=getComputedStyle(g); if(gcs.display==='none') return; const svg_=$('plan'), rootInv=svg_.getScreenCTM().inverse(), pt=svg_.createSVGPoint();
+    const opc=new Map(); const effOp=n=>{ if(n===svg_||!n) return 1; if(opc.has(n)) return opc.get(n); const cs=getComputedStyle(n); const o=cs.display==='none'?0:parseFloat(cs.opacity)*effOp(n.parentNode); opc.set(n,o); return o; };
+    const fills={}, strokes={}; const key=(c,a)=>c.c.getHexString()+'|'+Math.round(a*100);
+    const addFill=(pts,c,a)=>{ if(pts.length<3) return; const k=key(c,a); (fills[k]=fills[k]||{c:c.c,a,pos:[]}); try{ const v2=pts.map(p=>new THREE.Vector2(p[0],p[1])); if(THREE.ShapeUtils.isClockWise(v2)) v2.reverse(); const tri=THREE.ShapeUtils.triangulateShape(v2,[]); tri.forEach(t=>t.forEach(i=>fills[k].pos.push(v2[i].x,0,v2[i].y))); }catch(_){} };
+    const addStroke=(pts,c,a,closed)=>{ const k=key(c,a); (strokes[k]=strokes[k]||{c:c.c,a,pos:[]}); for(let i=0;i<pts.length-1;i++) strokes[k].pos.push(pts[i][0],0,pts[i][1],pts[i+1][0],0,pts[i+1][1]); if(closed&&pts.length>2){ const p=pts[pts.length-1], q=pts[0]; strokes[k].pos.push(p[0],0,p[1],q[0],0,q[1]); } };
+    g.querySelectorAll('rect,line,polygon,polyline,path,circle,ellipse,text').forEach(n=>{ if(n.closest('defs,clipPath,pattern,mask')) return; const op=effOp(n); if(op<0.01) return; const cs=getComputedStyle(n); if(cs.visibility==='hidden') return;
+      const M=rootInv.multiply(n.getScreenCTM()); const T=(x,y)=>[M.a*x+M.c*y+M.e, M.b*x+M.d*y+M.f]; const tag=n.tagName.toLowerCase(), A=k=>parseFloat(n.getAttribute(k))||0;
+      if(tag==='text'){ const txt=n.textContent; if(!txt||!txt.trim()) return; const f=colOf(cs.fill); const p=T(A('x'),A('y')); const fs=parseFloat(cs.fontSize)*Math.hypot(M.a,M.b); const d=document.createElement('div'); d.className='glp-t'; d.textContent=txt;
+        if(f) d.style.color=`rgba(${Math.round(f.c.r*255)},${Math.round(f.c.g*255)},${Math.round(f.c.b*255)},${f.a*op*(parseFloat(cs.fillOpacity)||1)})`; d.style.fontWeight=cs.fontWeight; const st=colOf(cs.stroke); if(st&&parseFloat(cs.strokeWidth)>0) d.classList.add('halo');
+        const an=cs.textAnchor||n.getAttribute('text-anchor'); L.el.appendChild(d); L.items.push({d,x:p[0],y:p[1],fs,ax:an==='middle'?'-50%':an==='end'?'-100%':'0%'}); return; }
+      let pts=[], closed=true;
+      if(tag==='rect'){ const x=A('x'),y=A('y'),w=A('width'),h=A('height'); if(!(w>0&&h>0)) return; pts=[T(x,y),T(x+w,y),T(x+w,y+h),T(x,y+h)]; }
+      else if(tag==='line'){ pts=[T(A('x1'),A('y1')),T(A('x2'),A('y2'))]; closed=false; }
+      else if(tag==='polygon'||tag==='polyline'){ const a=(n.getAttribute('points')||'').trim().split(/[\s,]+/).map(Number); for(let i=0;i+1<a.length;i+=2) pts.push(T(a[i],a[i+1])); closed=tag==='polygon'; }
+      else if(tag==='circle'||tag==='ellipse'){ const cx=A('cx'),cy=A('cy'),rx=tag==='circle'?A('r'):A('rx'),ry=tag==='circle'?A('r'):A('ry'); for(let i=0;i<24;i++){ const t=i/24*Math.PI*2; pts.push(T(cx+rx*Math.cos(t),cy+ry*Math.sin(t))); } }
+      else if(tag==='path'){ let len=0; try{ len=n.getTotalLength(); }catch(_){} if(!(len>0)) return; const N=Math.max(2,Math.min(64,Math.ceil(len/0.08))); for(let i=0;i<=N;i++){ const q=n.getPointAtLength(len*i/N); pts.push(T(q.x,q.y)); } closed=/[zZ]\s*$/.test(n.getAttribute('d')||''); }
+      const f=colOf(cs.fill), fa=f?f.a*op*(parseFloat(cs.fillOpacity)||0):0; if(f&&fa>0.01&&closed&&tag!=='line') addFill(pts,f,fa);
+      const s=colOf(cs.stroke), sa=s?s.a*op*(parseFloat(cs.strokeOpacity)||0):0; if(s&&sa>0.01&&parseFloat(cs.strokeWidth)>0) addStroke(pts,s,sa,closed&&tag!=='line'); });
+    Object.values(fills).forEach(F_=>{ if(!F_.pos.length) return; const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(F_.pos,3)); const me=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:F_.c,transparent:F_.a<0.999,opacity:F_.a,depthTest:false,depthWrite:false,side:THREE.DoubleSide})); tg.add(me); });
+    Object.values(strokes).forEach(S_=>{ if(!S_.pos.length) return; const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(S_.pos,3)); const ln=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:S_.c,transparent:S_.a<0.999,opacity:S_.a,depthTest:false})); ln.userData.stroke=true; tg.add(ln); }); }
+  function planShow(on){ if(!P2||!R) return; const cv=R.renderer.domElement; if(on){ $('planPane').insertBefore(cv,P2.host); cv.classList.add('glp-canvas'); if(typeof resize3D==='function') resize3D(); planCam(); P2.all=true; planKick(); }
+    else { cv.classList.remove('glp-canvas'); $('v3d').insertBefore(cv,$('v3d').firstChild); if(typeof resize3D==='function') resize3D(); } }
+  // 확대·이동 중에는 카메라만 움직이고 평면 그림은 멈춘 뒤 한 번만 다시 그림 (부드럽게)
+  if(GLP&&typeof applyVB==='function'){ let t_=null; applyVB=function(){ svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`); if(P2){ planCam(); clearTimeout(t_); t_=setTimeout(()=>drawPlan(),140); } else drawPlan(); }; }
+  if(GLP){ const st_=setTab; setTab=function(t){ st_(t); if(planGLInit()) planShow(t==='plan'); };
+    window.addEventListener('resize',()=>{ if(P2&&tab==='plan'){ resize3D(); planCam(); } });
+    const kick=()=>{ if(!doc||!window.THREE){ setTimeout(kick,200); return; } if(planGLInit()&&tab==='plan') planShow(true); }; setTimeout(kick,0); }
+  renderLayers(); loadExtra();
+})();
 </script>
 <script src="assets/request-dock.js" data-page="plan" data-title="계획설계"></script>
 </body>

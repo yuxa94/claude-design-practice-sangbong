@@ -47,7 +47,7 @@ _auto = {'timer': None, 'busy': False, 'last': None, 'err': None}
 
 def schedule_auto_regen(delay=2.5):
     """조닝이 저장되면 잠시 뒤 계획설계를 자동으로 다시 생성 (연속 저장은 한 번으로 묶음).
-    실습: 계획설계를 처음 만드는 것은 Claude에게 요청하는 단계라, 계획설계 파일이 생긴 뒤부터만 자동으로 다시 만듭니다."""
+    실습: 계획설계를 처음 만드는 것은 GPT에게 요청하는 단계라, 계획설계 파일이 생긴 뒤부터만 자동으로 다시 만듭니다."""
     if not os.path.exists(PFILE):
         return
     if _auto['timer']:
@@ -215,7 +215,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(413, {'ok': False, 'error': 'empty or too large'})
         try:
             doc = json.loads(self.rfile.read(n).decode('utf-8'))
-            if doc.get('schema') != schema or (path in ('/api/zoning', '/api/plan') and not isinstance(doc.get('floors'), list)):
+            if str(doc.get('schema') or '').split('-', 1)[-1] != schema.split('-', 1)[-1] or (path in ('/api/zoning', '/api/plan') and not isinstance(doc.get('floors'), list)):
                 raise ValueError('schema mismatch')
         except Exception as e:
             return self._json(400, {'ok': False, 'error': str(e)})
@@ -345,7 +345,7 @@ class Handler(SimpleHTTPRequestHandler):
                 with open(PFILE, encoding='utf-8') as f:
                     doc = json.load(f)
                 old = {c.get('id'): c for c in doc.get('comments', [])}
-                for c in cm:  # Claude가 단 답변·완료 표시는 오래된 화면이 덮어쓰지 않게 유지
+                for c in cm:  # GPT가 단 답변·완료 표시는 오래된 화면이 덮어쓰지 않게 유지
                     o = old.get(c.get('id'))
                     if o and o.get('reply') and not c.get('reply'):
                         c['reply'] = o['reply']
@@ -391,7 +391,13 @@ class Handler(SimpleHTTPRequestHandler):
                         te[key] = {'rooms': rooms, 'at': time.strftime('%Y-%m-%dT%H:%M:%S'), 'by': '사용자'}
                         doors = body.get('doors')
                         if isinstance(doors, dict) and doors:
-                            te[key]['doors'] = {str(k): {'pos': [float(v['pos'][0]), float(v['pos'][1])]} for k, v in doors.items()}
+                            te[key]['doors'] = {str(k): ({'deleted': True} if v.get('deleted') else {'pos': [float(v['pos'][0]), float(v['pos'][1])]}) for k, v in doors.items()}
+                        wins = body.get('windows')   # 창 너비 (더블클릭 세대 편집)
+                        if isinstance(wins, dict) and wins:
+                            te[key]['windows'] = {str(k): ({'deleted': True} if v.get('deleted') else {'w': float(v['w'])}) for k, v in wins.items()}
+                        fxs = body.get('fixtures')   # 가구 위치 (더블클릭 세대 편집)
+                        if isinstance(fxs, dict) and fxs:
+                            te[key]['fixtures'] = {str(k): ({'deleted': True} if v.get('deleted') else {q: float(v[q]) for q in ('t0', 't1', 'd0', 'd1')}) for k, v in fxs.items()}
                     doc['typeEdits'] = te
                     tmp = PFILE + '.tmp'
                     with open(tmp, 'w', encoding='utf-8') as f:

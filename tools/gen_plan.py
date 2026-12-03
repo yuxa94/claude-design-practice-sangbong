@@ -992,6 +992,29 @@ def daylight_check(rooms, walls, ops, units):
     return out
 
 
+def heal_slivers(rooms, min_t=0.45):
+    rs = [dict(r) for r in rooms]
+    changed = True
+    while changed:
+        changed = False
+        for i, r in enumerate(rs):
+            if min(r['t1'] - r['t0'], r['d1'] - r['d0']) >= min_t:
+                continue
+            best = None
+            for j, q in enumerate(rs):
+                if j == i:
+                    continue
+                u = (min(r['t0'], q['t0']), max(r['t1'], q['t1']), min(r['d0'], q['d0']), max(r['d1'], q['d1']))
+                if abs((u[1] - u[0]) * (u[3] - u[2]) - (r['t1'] - r['t0']) * (r['d1'] - r['d0']) - (q['t1'] - q['t0']) * (q['d1'] - q['d0'])) < 1e-3:
+                    if best is None or (q['t1'] - q['t0']) * (q['d1'] - q['d0']) > best[2]:
+                        best = (j, u, (q['t1'] - q['t0']) * (q['d1'] - q['d0']))
+            if best:
+                q = rs[best[0]]; q['t0'], q['t1'], q['d0'], q['d1'] = [round(v, 3) for v in best[1]]
+                rs.pop(i); changed = True
+                break
+    return rs
+
+
 def build_floor(f, elev):
     below = f['level'] < 0
     oedges = outline_edges(f['outline'])
@@ -1017,6 +1040,7 @@ def build_floor(f, elev):
                 continue
             key = unit_key(ut, A)
             gen, uiss = unit_layout(ut, A['W'], A['D'], A['back_f'], A['lat_f'])
+            gen = heal_slivers(gen)
             lay = EDITS.get(key, {}).get('rooms') or gen
             if key in EDITS:
                 uiss = []
@@ -1272,6 +1296,9 @@ def build_floor(f, elev):
                 CONFLICTS.append({'id': 'door|%s|%s|%s' % (f['id'], zid, oname), 'kind': 'door', 'floor': f['id'], 'unit': zname, 'typeKey': key,
                                   'msg': '%s: 문 위치를 편집한 ‘%s’ 실의 문을 찾지 못해 자동 위치로 둠' % (zname, '주 공간' if oname == '*' else oname)})
                 continue
+            if ov.get('deleted'):
+                ops.remove(door)
+                continue
             cw = wby[door['wall']]; own = door['owner']
             other = lambda w: next((byid.get(x) for x in w['rooms'] if x != own), None)
             cat = lambda q: 'circ' if is_circ(q) else ('in' if q is not None and q['zone'] == zid else 'out')
@@ -1439,9 +1466,15 @@ def build_floor(f, elev):
             if not rule:
                 continue
             typ, cap, sill, hh = rule
-            for w in sorted(ext, key=lambda w: -w['len'])[: (2 if r['name'] in HABITABLE else 1)]:
+            ovw = ((EDITS.get((inst_by_zone.get(r['zone']) or (None, None))[0]) or {}).get('windows') or {}).get(r['name'])
+            for wi, w in enumerate(sorted(ext, key=lambda w: -w['len'])[: (2 if r['name'] in HABITABLE else 1)]):
                 if w['len'] >= 1.0:
-                    op('window', w, min(cap, w['len'] - 0.6), typ, sill=sill, h=hh, unit=r['unit'])
+                    wd = min(cap, w['len'] - 0.6)
+                    if ovw and wi == 0 and ovw.get('deleted'):
+                        continue
+                    if ovw and wi == 0:
+                        wd = max(0.4, min(float(ovw.get('w', wd)), w['len'] - 0.2))
+                    op('window', w, wd, typ, sill=sill, h=hh, unit=r['unit'], room=r['id'])
         elif r.get('sub'):
             w = max(ext, key=lambda w: w['len'])
             if w['len'] >= 1.0:
@@ -1468,6 +1501,20 @@ def build_floor(f, elev):
     issues += detail_stairs(f, stairs, ops, walls, rooms)
     fixtures, fiss = fixtures_for(f, rooms, walls, ops)
     issues += fiss
+    rby = {r['id']: r for r in rooms}; fcount = {}
+    for fx in fixtures:
+        rr = rby.get(fx.get('room'))
+        if not rr:
+            continue
+        ck = (rr['id'], fx.get('kind')); fcount[ck] = fcount.get(ck, -1) + 1
+        ki = inst_by_zone.get(rr['zone'])
+        ov = ((EDITS.get(ki[0]) or {}).get('fixtures') or {}).get('%s|%s|%d' % (rr['name'], fx.get('kind'), fcount[ck])) if ki else None
+        if ov and ov.get('deleted'):
+            fx['_del'] = True
+        elif ov:
+            q = c2f(ki[1], float(ov['t0']), float(ov['t1']), float(ov['d0']), float(ov['d1']))
+            fx.update(x=r3(q['x']), y=r3(q['y']), w=r3(q['w']), h=r3(q['h'])); fx['moved'] = True
+    fixtures = [fx for fx in fixtures if not fx.get('_del')]
     return {'rooms': rooms, 'walls': walls, 'openings': ops, 'stairs': stairs, 'elevators': evs, 'units': units, 'issues': issues, 'stalls': stalls, 'fixtures': fixtures}
 
 
@@ -1607,6 +1654,10 @@ def type_list():
             EDITS[T['key']]['code'] = T['code']
             if EDITS[T['key']].get('doors'):
                 T['doors'] = EDITS[T['key']]['doors']
+            if EDITS[T['key']].get('windows'):
+                T['windows'] = EDITS[T['key']]['windows']
+            if EDITS[T['key']].get('fixtures'):
+                T['fixtures'] = EDITS[T['key']]['fixtures']
         if T['edited']:
             T['editedAt'] = EDITS[T['key']].get('at')
         else:
